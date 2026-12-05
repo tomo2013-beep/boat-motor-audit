@@ -16,7 +16,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <details><summary>この版の未確認項目</summary><ul><li>集計期間の実日付・母数。率から件数を逆算しません。</li><li>モーター使用者の直近3節と全走、整備履歴、選手コメント。</li><li>出足・行き足・伸び・回り足、スタート展示の進入とST。</li><li>締切前に掲載されていたこと。アーカイブは参考のみ。</li></ul></details>
 <button id="save">要約室用JSONを保存</button><p id="filename" class="filehint"><small></small></p></section>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。ページを閉じると画面の入力は失われます。</small></p>
-</main><script>'use strict';
+</main><script>(()=>{'use strict';
 const VER='1.0.0';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
@@ -195,7 +195,8 @@ function exportAudit(race,card,exhibition,clock=new Date()){
    performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,start_exhibition:'スタート展示の進入・STは未取得。'}})),
   missing_or_unverified:['集計期間の実日付・母数','モーター使用者の直近3節と全走','整備・部品交換履歴','選手コメント','各機力評価','スタート展示の進入・ST','締切前に掲載されていたこと',...(!deadline?['締切予定時刻']:[]),...(!exhibition?['当該展示タイム・チルト']:[])]};
 }
-</script><script>'use strict';
+
+
 const $=id=>document.getElementById(id);
 const limit=5*1024*1024;
 let card=null,before=null,token=0,pendingRequest=null;
@@ -307,4 +308,5 @@ $('save').onclick=()=>{
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 render();
-</script></body></html>
+
+})();</script></body></html>
