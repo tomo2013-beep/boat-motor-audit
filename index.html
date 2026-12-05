@@ -1,10 +1,10 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.4</title>
+<title>競艇・モーター調査 v1.0.5</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
 input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:100%;padding:9px;border:1px solid #8eabaf;border-radius:6px;margin:5px 0 9px;background:white}button{min-height:44px;padding:6px 13px;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.53;cursor:not-allowed}a{color:#005bbb;text-underline-offset:.16em}summary{min-height:40px;cursor:pointer;font-weight:700;padding:5px 0}.actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.warning{color:var(--warn);font-weight:650}.pill{display:inline-block;border:1px solid var(--line);padding:0 6px;border-radius:8px;font-size:.85em}.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:9px}.entrant{padding:10px;border:1px solid var(--line);border-radius:8px}.entrant h3{margin:0;font-size:1.02rem}.entrant p{margin:4px 0}.filehint{overflow-wrap:anywhere}textarea{min-height:100px}code{overflow-wrap:anywhere}
-</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.4</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.5</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -13,8 +13,8 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <section id="beforeSection" hidden><h2>2. 展示（任意）</h2><p>展示タイム・チルト・部品欄を出走表と照合します。スタート展示の進入順とSTは別表から読み取り、前走STや本番の進入とは混ぜません。</p><div class="actions"><button class="secondary" id="getBefore">直前情報を取得</button><a id="officialBefore" target="_blank" rel="noopener">公式直前情報を開く</a></div><p id="beforeStatus" role="status">直前情報は未取得</p>
 <details><summary>取得できないとき：直前情報HTMLを使う</summary><label for="beforeFile">直前情報HTMLファイル</label><input id="beforeFile" type="file" accept=".html,.htm,text/html"><label for="beforePaste">直前情報HTMLを貼り付け</label><textarea id="beforePaste" spellcheck="false"></textarea><button type="button" class="secondary" id="parseBefore">直前情報HTMLを読み取る</button></details></section>
 <section id="precheckSection" hidden><h2>前検タイム（任意）</h2>
-<p><a id="rankingLink" target="_blank" rel="noopener">公式のモーター抽選結果・前検タイムを開く</a>。ページをHTMLで保存してここで読み込んでください。前検と当日の展示は別に表示します。</p>
-<label for="rankingFile">公式の前検タイムHTML</label> <input type="file" id="rankingFile" accept=".html,.htm,text/html">
+<p><a id="rankingLink" target="_blank" rel="noopener">公式のモーター抽選結果・前検タイムを開く</a>。保存したHTMLかSafariのWebアーカイブ（.webarchive）を選んでください。ZIPの場合は先に展開してください。前検と当日の展示は別に表示します。</p>
+<label for="rankingFile">前検タイムの公式ページのファイル</label> <input type="file" id="rankingFile" accept=".html,.htm,.webarchive,text/html,application/x-webarchive">
 <p id="rankingStatus" role="status">前検情報は未取得</p></section>
 <section id="historySection" hidden><h2>丸亀・鳴門：モーター使用履歴（任意）</h2>
 <p>下の各艇の「公式履歴」を開き、ページをHTMLで保存して読み込んでください（鳴門はリンク先のスマートフォン版HTMLを使用）。複数ファイルを選べます。今節の結果は取り込まず、公式資料に載っている前の節を最大3節表示します。</p>
@@ -25,7 +25,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <button id="save">要約室用JSONを保存</button><p id="filename" class="filehint"><small></small></p></section>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.4';
+const VER='1.0.5';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -341,7 +341,7 @@ function exactDateVenue(href,path,race){
 }
 function parseRanking(doc,race,card,now=new Date()){
  if(!race||card?.race_id!==race.race_id)problem('先に対象レースの出走表を照合してください。');
- const titles=[...doc.querySelectorAll('title')].map(x=>compact(x.textContent));
+ const titles=[...doc.querySelectorAll('title')].filter(x=>!x.namespaceURI||x.namespaceURI==='http://www.w3.org/1999/xhtml').map(x=>compact(x.textContent));
  if(titles.length!==1||!titles[0].startsWith('モーター抽選結果・前検タイムランキング'))problem('公式の前検タイムページを指定してください。');
  const links=[...doc.querySelectorAll('a[href]')].filter(a=>compact(a.textContent)==='レース一覧');
  if(!links.length||links.some(a=>!exactDateVenue(a.getAttribute('href'),'/owpc/pc/race/raceindex',race)))
@@ -507,7 +507,7 @@ function render(){
   return div;
  });
  $('entrants').replaceChildren(...rows);
- $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_4.json';
+ $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_5.json';
 }
 $('raceUrl').addEventListener('input',()=>{cancel();card=before=ranking=null;setStatus('rankingStatus','前検情報は未取得');histories.clear();setStatus('historyStatus','履歴は未取得');for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
 $('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
@@ -532,12 +532,88 @@ async function importHistory(files){
  for(const [key,v] of work)if(!histories.has(key))histories.set(key,v);
  setStatus('historyStatus','使用履歴 '+histories.size+'/6艇。 '+errors.join(' ／ '),errors.length>0);render();
 }
+// Read only the main HTML resource of a Safari binary plist. Never traverse stored subresources.
+const maxArchiveBytes=20*1024*1024;
+function readArchive(bytes,race){
+ const fail=()=>problem('SafariのWebアーカイブを読めません。Safariで保存し直すか、HTMLファイルを選んでください。');
+ if(!(bytes instanceof Uint8Array)||bytes.length<40||bytes.length>maxArchiveBytes||
+    String.fromCharCode(...bytes.subarray(0,8))!=='bplist00')fail();
+ function int(p,w,bound=bytes.length){
+  if(w<1||w>8||p<0||p+w>bound)fail();
+  let v=0;
+  for(let i=0;i<w;i++){v=v*256+bytes[p+i];if(!Number.isSafeInteger(v))fail();}
+  return v;
+ }
+ const end=bytes.length-32,ow=bytes[end+6],rw=bytes[end+7];
+ const count=int(end+8,8),root=int(end+16,8),table=int(end+24,8);
+ if(ow<1||ow>8||rw<1||rw>8||count<1||count>200000||root>=count||
+    table<8||table+count*ow!==end)fail();
+ function obj(id){
+  if(id>=count)fail();
+  let pos=int(table+id*ow,ow,end);
+  if(pos<8||pos>=table)fail();
+  const marker=bytes[pos++],kind=marker>>4;
+  let size=marker&15;
+  if(size===15){
+   if(pos>=table||bytes[pos]>>4!==1||(bytes[pos]&15)>3)fail();
+   const w=2**(bytes[pos++]&15);
+   size=int(pos,w,table);pos+=w;
+  }
+  return {kind,size,pos};
+ }
+ function string(id){
+  const {kind,size,pos}=obj(id);
+  if(size>4096||(kind!==5&&kind!==6&&kind!==7))fail();
+  const n=kind===6?size*2:size;
+  if(pos+n>table)fail();
+  try{return new TextDecoder(kind===6?'utf-16be':'utf-8',{fatal:true}).decode(bytes.subarray(pos,pos+n));}
+  catch{fail();}
+ }
+ function fields(id,wanted){
+  const {kind,size,pos}=obj(id);
+  if(kind!==13||size>128||pos+2*rw*size>table)fail();
+  const out=new Map();
+  for(let i=0;i<size;i++){
+   const key=string(int(pos+i*rw,rw,table));
+   if(!wanted.includes(key))continue;
+   if(out.has(key))fail();
+   out.set(key,int(pos+(size+i)*rw,rw,table));
+  }
+  return out;
+ }
+ const main=fields(root,['WebMainResource']).get('WebMainResource');
+ if(main===undefined)fail();
+ const res=fields(main,['WebResourceURL','WebResourceMIMEType','WebResourceTextEncodingName','WebResourceData']);
+ const dataId=res.get('WebResourceData'),urlId=res.get('WebResourceURL'),mimeId=res.get('WebResourceMIMEType'),encId=res.get('WebResourceTextEncodingName');
+ if(dataId===undefined||urlId===undefined||mimeId===undefined)fail();
+ const page=string(urlId),mime=string(mimeId);
+ if(!exactDateVenue(page,'/owpc/pc/race/rankingmotor',race))
+  problem('Webアーカイブの保存元URLが対象日の公式前検ページと一致しません。');
+ if(mime.toLowerCase()!=='text/html')fail();
+ const {kind,size,pos}=obj(dataId);
+ if(kind!==4||size>limit||pos+size>table)fail();
+ const encoding=encId===undefined?'utf-8':string(encId)||'utf-8';
+ try{return new TextDecoder(encoding,{fatal:true}).decode(bytes.subarray(pos,pos+size));}
+ catch{fail();}
+}
+async function rankingMarkup(file,race){
+ const archive=/\.webarchive$/i.test(file.name??'')||/^application\/(?:x-)?webarchive$/i.test(file.type??'');
+ const max=archive?maxArchiveBytes:limit;
+ if(file.size>max)problem(archive?'Webアーカイブは20 MiBまでです。':'HTMLファイルは5 MiBまでです。');
+ if(!archive)return {markup:await file.text(),archive:false};
+ return {markup:readArchive(new Uint8Array(await file.arrayBuffer()),race),archive:true};
+}
+
 async function importRanking(file){
  const race=current(),activeCard=card;
  if(!file||!race||!activeCard)return;
  try{
-  if(file.size>limit)problem('5 MiBを超えるファイルです。');
-  const next=parseRanking(readMarkup(await file.text()),race,activeCard);
+  const {markup,archive}=await rankingMarkup(file,race);
+  const next=parseRanking(readMarkup(markup),race,activeCard);
+  if(archive){
+   next.evidence.method='local_safari_webarchive';
+   next.evidence.page_identity='archive_url_and_raceindex_date_venue_matched';
+  }
   if(card!==activeCard||current()?.race_id!==race.race_id)return;
   if(ranking){setStatus('rankingStatus','読込済みの前検表は上書きしません。',true);return;}
   const count=[...next.data.values()].filter(x=>x.time_s!==null).length;
@@ -557,7 +633,7 @@ $('historyFiles').onchange=e=>{
 $('save').onclick=()=>{
  const data=exportAudit(current(),card,before,new Date(),histories,ranking);if(!data)return;
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
- const link=document.createElement('a');link.href=url;link.download='motor_audit_'+data.race_id+'_v1_0_4.json';
+ const link=document.createElement('a');link.href=url;link.download='motor_audit_'+data.race_id+'_v1_0_5.json';
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 render();
