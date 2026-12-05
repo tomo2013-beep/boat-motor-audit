@@ -1,0 +1,310 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>競艇・モーター調査 v1.0.0</title>
+<style>
+:root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
+body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
+input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:100%;padding:9px;border:1px solid #8eabaf;border-radius:6px;margin:5px 0 9px;background:white}button{min-height:44px;padding:6px 13px;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.53;cursor:not-allowed}a{color:#005bbb;text-underline-offset:.16em}summary{min-height:40px;cursor:pointer;font-weight:700;padding:5px 0}.actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.warning{color:var(--warn);font-weight:650}.pill{display:inline-block;border:1px solid var(--line);padding:0 6px;border-radius:8px;font-size:.85em}.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:9px}.entrant{padding:10px;border:1px solid var(--line);border-radius:8px}.entrant h3{margin:0;font-size:1.02rem}.entrant p{margin:4px 0}.filehint{overflow-wrap:anywhere}textarea{min-height:100px}code{overflow-wrap:anywhere}
+</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.0</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+<section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
+<p id="status" role="status">URLを入力してください。投票機能はありません。</p>
+<details><summary>取得できないとき：公式ページのHTMLを使う</summary>
+<p>表示文字だけでは開催日・場・Rが確認できません。公式ページのソースを保存したHTMLを開くか、HTML全文を貼り付けてください。</p>
+<label for="cardFile">出走表HTMLファイル</label><input id="cardFile" type="file" accept=".html,.htm,text/html"><label for="cardPaste">出走表HTMLを貼り付け</label><textarea id="cardPaste" spellcheck="false"></textarea><button type="button" class="secondary" id="parseCard">出走表HTMLを読み取る</button></details></section>
+<section id="beforeSection" hidden><h2>2. 展示（任意）</h2><p>展示タイム・チルト・部品欄を出走表と照合します。前走STとスタート展示STは扱いません。</p><div class="actions"><button class="secondary" id="getBefore">直前情報を取得</button><a id="officialBefore" target="_blank" rel="noopener">公式直前情報を開く</a></div><p id="beforeStatus" role="status">直前情報は未取得</p>
+<details><summary>取得できないとき：直前情報HTMLを使う</summary><label for="beforeFile">直前情報HTMLファイル</label><input id="beforeFile" type="file" accept=".html,.htm,text/html"><label for="beforePaste">直前情報HTMLを貼り付け</label><textarea id="beforePaste" spellcheck="false"></textarea><button type="button" class="secondary" id="parseBefore">直前情報HTMLを読み取る</button></details></section>
+<section id="result" hidden><h2>3. 照合結果</h2><p id="raceHeading"></p><p id="availability" class="warning"></p><div id="entrants" class="rows"></div>
+<details><summary>この版の未確認項目</summary><ul><li>集計期間の実日付・母数。率から件数を逆算しません。</li><li>モーター使用者の直近3節と全走、整備履歴、選手コメント。</li><li>出足・行き足・伸び・回り足、スタート展示の進入とST。</li><li>締切前に掲載されていたこと。アーカイブは参考のみ。</li></ul></details>
+<button id="save">要約室用JSONを保存</button><p id="filename" class="filehint"><small></small></p></section>
+<p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。ページを閉じると画面の入力は失われます。</small></p>
+</main><script>'use strict';
+const VER='1.0.0';
+const HOST='https://www.boatrace.jp';
+const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
+const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
+const compact=x=>clean(x).replaceAll(' ','');
+const iso=x=>String(x).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
+const dateOk=x=>/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
+const jst=d=>new Date(d.getTime()+32400000).toISOString().replace('Z','+09:00');
+const problem=(message)=>{throw new Error(message);};
+function raceUrl(value,type='racelist',relative=false){
+ let u;
+ try{u=relative?new URL(value,HOST):new URL(value);}catch{return null;}
+ if(u.origin!==HOST||u.username||u.password||u.pathname!=='/owpc/pc/race/'+type)return null;
+ const q=u.searchParams;
+ if(!['hd','jcd','rno'].every(k=>q.getAll(k).length===1))return null;
+ const hd=q.get('hd'),venue=q.get('jcd'),rn=q.get('rno');
+ if(!/^\d{8}$/.test(hd)||!dateOk(iso(hd))||!/^(0[1-9]|1\d|2[0-4])$/.test(venue)||!/^(0?[1-9]|1[0-2])$/.test(rn))return null;
+ const stem=HOST+'/owpc/pc/race/';
+ const query='?hd='+hd+'&jcd='+venue+'&rno='+Number(rn);
+ const race_id=hd+'-'+venue+'-'+rn.padStart(2,'0');
+ return {date:iso(hd),hd,venue,venue_name:VENUES[Number(venue)-1],race_number:Number(rn),race_id,
+  url:stem+type+query,racecard_url:stem+'racelist'+query,exhibition_url:stem+'beforeinfo'+query};
+}
+function bind(doc,race,type){
+ const required=type==='racelist'?['beforeinfo','直前情報']:['racelist','出走表'];
+ const expected=['raceresult','結果'];
+ for(const [kind,label] of [required,expected]){
+  const links=[...doc.querySelectorAll('a[href]')].filter(a=>compact(a.textContent)===label);
+  if(links.length!==1||raceUrl(links[0].getAttribute('href'),kind,true)?.race_id!==race.race_id)
+   problem('公式ページの開催日・場・Rを確認できません。正しい対象レースのHTMLを入れてください。');
+ }
+}
+function deadlineFrom(doc,race){
+ const candidates=[];
+ for(const table of doc.querySelectorAll('table')){
+  const rows=[...table.rows];
+  for(let i=0;i+1<rows.length;i++){
+   const labels=[...rows[i].cells],times=[...rows[i+1].cells];
+   if(compact(labels[0]?.textContent)!=='レース'||compact(times[0]?.textContent)!=='締切予定時刻'||labels.length!==13||times.length!==13)continue;
+   if(!labels.slice(1).every((c,j)=>compact(c.textContent)===(j+1)+'R'))continue;
+   const value=compact(times[race.race_number]?.textContent);
+   if(/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))candidates.push(value);
+  }
+ }
+ return candidates.length&&new Set(candidates).size===1?race.date+'T'+candidates[0]+':00+09:00':null;
+}
+function headerGrid(rows){
+ const grid=[];
+ for(let h=0;h<rows.length;h++){
+  grid[h]??=[];
+  let i=0;
+  for(const c of rows[h].cells){
+   while(grid[h][i])i++;
+   const rs=c.rowSpan,cs=c.colSpan;
+   if(rs<1||rs>10||cs<1||cs>60||i+cs>100)return null;
+   for(let y=h;y<h+rs;y++){
+    grid[y]??=[];
+    for(let x=i;x<i+cs;x++)grid[y][x]=c;
+   }
+   i+=cs;
+  }
+ }
+ return grid;
+}
+function mapTable(doc,required){
+ const candidates=[];
+ for(const t of doc.querySelectorAll('table')){
+  if(!t.tHead||!t.tBodies?.length)continue;
+  const g=headerGrid([...t.tHead.rows]);
+  if(!g)continue;
+  const ix={};
+  for(const [key,fn] of Object.entries(required)){
+   const found=g[0].map((_,i)=>g.map(row=>compact(row[i]?.textContent))).flatMap((headers,i)=>fn(headers)?[i]:[]);
+   if(found.length!==1)break;
+   ix[key]=found[0];
+  }
+  if(Object.keys(ix).length===Object.keys(required).length)candidates.push({t,ix});
+ }
+ if(candidates.length!==1)problem('公式のデータ表を一意に確認できません。表示を確認してください。');
+ return candidates[0];
+}
+const top=s=>h=>h[0]===s;
+const any=s=>h=>h.includes(s);
+const isCardRacer=h=>h[0]==='ボートレーサー'&&h.some(x=>x.includes('登録番号'));
+function officialRacer(cell){
+ const links=[...cell.querySelectorAll('a[href]')].filter(a=>clean(a.textContent));
+ const matched=[];
+ for(const a of links){
+  try{
+   const u=new URL(a.getAttribute('href'),HOST);
+   if(u.origin===HOST&&u.pathname==='/owpc/pc/data/racersearch/profile'&&u.searchParams.getAll('toban').length===1&&/^[1-9]\d{3}$/.test(u.searchParams.get('toban')))matched.push({registration_number:u.searchParams.get('toban'),name:clean(a.textContent)});
+  }catch{}
+ }
+ return matched.length===1?matched[0]:null;
+}
+const number=(v,min,max,patt)=>patt.test(v)&&Number(v)>=min&&Number(v)<=max?Number(v):null;
+function splitCell(cell){
+ // BOAT RACE uses line breaks (or small stacked divs) between number, 2連率 and 3連率.
+ const elem=cell.cloneNode(true);
+ for(const tag of elem.querySelectorAll('br'))tag.replaceWith('\n');
+ for(const tag of elem.querySelectorAll('div,p'))tag.append('\n');
+ return clean(elem.textContent).split(/\s+/).filter(Boolean);
+}
+function equipment(c,kind){
+ const tokens=splitCell(c);
+ if(tokens.length!==3)return {number:null,two_place_rate_pct:null,three_place_rate_pct:null,sample_count:null,period_start_jst:null,period_end_jst:null,status:'unconfirmed',missing_reason:'出走表の番号・2連率・3連率を分離できません。'};
+ const [id,ar,br]=tokens;
+ const eq=number(id,1,999,/^\d{1,3}$/);
+ let two=number(ar.replace(/%$/,''),0,100,/^\d{1,3}(?:\.\d{1,3})?$/);
+ let three=number(br.replace(/%$/,''),0,100,/^\d{1,3}(?:\.\d{1,3})?$/);
+ const inconsistent=two!==null&&three!==null&&two>three;
+ if(inconsistent||eq===null)two=three=null;
+ return {number:eq,two_place_rate_pct:two,three_place_rate_pct:three,sample_count:null,period_start_jst:null,period_end_jst:null,
+  reported_change_indicator:c.querySelector('.is-color1')||c.classList.contains('is-color1')?'red_indicator':null,
+  status:eq===null?'unconfirmed':two===null||three===null?'partial':'reference_only',
+  rate_scope:'使用開始からの累積（今節成績を除く）',
+  missing_reason:inconsistent?'2連率が3連率を上回るため採用しません。':two===null||three===null?kind+'の率または番号は原表で未確認。出走表に母数・集計期間の実日付なし。':'出走表に母数・集計期間の実日付なし。'};
+}
+function parseCard(doc,race){
+ bind(doc,race,'racelist');
+ const {t,ix}=mapTable(doc,{frame:top('枠'),racer:isCardRacer,motor:top('モーター'),boat:top('ボート')});
+ const entrants=[...t.tBodies].flatMap(b=>[...b.rows]).flatMap(row=>{
+  const cells=[...row.cells],f=cells[ix.frame],card=cells[ix.racer];
+  if(!f||!card||!cells[ix.motor]||!cells[ix.boat])return [];
+  const frame=number(compact(f.textContent),1,6,/^[1-6]$/),r=officialRacer(card);
+  if(!frame||!r)return [];
+  const reg=clean(card.textContent).match(/^([1-9]\d{3})\s*\//)?.[1];
+  if(reg!==r.registration_number)problem('選手欄の登録番号と公式選手リンクが一致しません。');
+  return [{frame,...r,motor:equipment(cells[ix.motor],'モーター'),boat:equipment(cells[ix.boat],'ボート')}];
+ });
+ if(entrants.length!==6||new Set(entrants.map(r=>r.frame)).size!==6||new Set(entrants.map(r=>r.registration_number)).size!==6)
+  problem('枠と登録番号が一意な6艇を確認できません。欠場や取得不備は元資料を確認してください。');
+ return {race_id:race.race_id,deadline_jst:deadlineFrom(doc,race),entrants:entrants.sort((a,b)=>a.frame-b.frame)};
+}
+const exhibitionBlank=()=>({exhibition_time_s:null,tilt_deg:null,propeller:null,parts:null,parts_state:'unconfirmed',start_exhibition:null});
+function parseExhibition(doc,race,card){
+ bind(doc,race,'beforeinfo');
+ const {t,ix}=mapTable(doc,{frame:top('枠'),racer:top('ボートレーサー'),time:any('展示タイム'),tilt:any('チルト'),propeller:any('プロペラ'),parts:any('部品交換')});
+ const data=new Map();
+ for(const row of [...t.tBodies].flatMap(b=>[...b.rows])){
+  const cells=[...row.cells],get=k=>cells[ix[k]],f=number(compact(get('frame')?.textContent),1,6,/^[1-6]$/),r=get('racer')&&officialRacer(get('racer'));
+  if(!f||!r||!get('parts'))continue;
+  if(data.has(f)||card.entrants.find(e=>e.frame===f)?.registration_number!==r.registration_number)
+   problem('直前情報と出走表の枠・登録番号が一致しません。');
+  const parts=clean(get('parts')?.textContent);
+  data.set(f,{...exhibitionBlank(),
+   exhibition_time_s:number(compact(get('time')?.textContent),4,12,/^\d{1,2}\.\d{2}$/),
+   tilt_deg:number(compact(get('tilt')?.textContent),-5,5,/^-?\d(?:\.\d)?$/),
+   propeller:clean(get('propeller')?.textContent)||null,parts:parts||null,parts_state:parts?'displayed':'blank_not_evidence_of_no_change'});
+ }
+ if(data.size!==6)problem('直前情報の6枠と登録番号を照合できません。');
+ // The start-exhibition table is independent. Its ST is never read from 前走成績.
+ return data;
+}
+function historyPeriodAllowed(target,periodEnd){
+ return dateOk(target)&&dateOk(periodEnd)&&periodEnd<target;
+}
+const missingSections={
+ recent_motor_history:'使用開始日と同番号のモーター履歴を照合する機能は未実装。',
+ recent_runs:'過去の使用選手別の着順・実展示・STは未取得。',
+ maintenance_history:'整備・部品交換の履歴は未取得。',
+ rider_comments:'選手コメントは未取得。',
+ performance:'出足・行き足・伸び・回り足は未評価。展示タイムだけでは判定しません。'
+};
+function exportAudit(race,card,exhibition,clock=new Date()){
+ if(!race||card?.race_id!==race.race_id)return null;
+ const deadline=card.deadline_jst,after=!!deadline&&clock>=new Date(deadline);
+ return {schema:'boat-motor-audit/1.0',app_version:VER,data_type:'research',handling:'reference_only',race_id:race.race_id,
+  race_identity:{race_id:race.race_id,race_date_jst:race.date,venue_code:race.venue,venue_name:race.venue_name,
+   race_number:race.race_number,official_race_url:race.racecard_url},deadline_jst:deadline,created_at_jst:jst(clock),source_app:'競艇・モーター調査',
+  pre_race_use_verified:false,publication_before_deadline_verified:false,
+  availability_status:after?'archive_or_after_cutoff':'not_verified',do_not_fill_missing:true,
+  sources:[card.evidence,...(exhibition?[exhibition.evidence]:[])].filter(Boolean),
+  racers:card.entrants.map(row=>({...row,racecard_source_url:race.racecard_url,exhibition:exhibition?{...exhibition.data.get(row.frame),source_url:race.exhibition_url}:exhibitionBlank(),
+   recent_motor_meetings:[],recent_runs:[],maintenance_history:[],rider_comments:[],
+   performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,start_exhibition:'スタート展示の進入・STは未取得。'}})),
+  missing_or_unverified:['集計期間の実日付・母数','モーター使用者の直近3節と全走','整備・部品交換履歴','選手コメント','各機力評価','スタート展示の進入・ST','締切前に掲載されていたこと',...(!deadline?['締切予定時刻']:[]),...(!exhibition?['当該展示タイム・チルト']:[])]};
+}
+</script><script>'use strict';
+const $=id=>document.getElementById(id);
+const limit=5*1024*1024;
+let card=null,before=null,token=0,pendingRequest=null;
+const relay={racelist:'https://boat-surface-relay.yuuki20130216.workers.dev/',beforeinfo:'https://boat-weather-relay.yuuki20130216.workers.dev/'};
+function setStatus(id,text,err=false){$(id).textContent=text;$(id).classList.toggle('warning',err);}
+function current(){return raceUrl($('raceUrl').value.trim());}
+function cancel(){++token;pendingRequest?.abort();pendingRequest=null;}
+function showLinks(){
+ const race=current();
+ $('officialCard').hidden=!race;
+ if(race){$('officialCard').href=race.racecard_url;$('officialBefore').href=race.exhibition_url;}
+}
+function readMarkup(text){
+ if(typeof text!=='string'||text.length>limit||!/<table(?:\s|>)/i.test(text))problem('公式ページのHTML全文を指定してください（最大5 MiB）。');
+ const template=document.createElement('template');template.innerHTML=text;
+ return template.content;
+}
+function evidence(race,type,method){
+ const now=jst(new Date());
+ return {id:type==='racelist'?'official_racecard':'official_beforeinfo',source_url:type==='racelist'?race.racecard_url:race.exhibition_url,
+  method,ingested_at_jst:now,retrieved_at_jst:method==='existing_relay'?now:null,page_identity:'official_page_links_matched',
+  independent_content_verification:false,publication_before_deadline_verified:false};
+}
+function apply(raw,race,type,method){
+ const doc=readMarkup(raw);
+ if(type==='racelist'){
+  const candidate=parseCard(doc,race);
+  card={...candidate,evidence:evidence(race,type,method)};before=null;
+  setStatus('status','公式HTMLの開催日・場・Rと6枠の登録番号を照合しました。');
+  setStatus('beforeStatus','直前情報は未取得');
+ }else{
+  const data=parseExhibition(doc,race,card);before={data,evidence:evidence(race,type,method)};
+  setStatus('beforeStatus','6艇の展示欄を照合しました。空欄は交換なしとしません。');
+ }
+ render();
+}
+function unwrap(raw){
+ if(!raw.trimStart().startsWith('{'))return raw;
+ const j=JSON.parse(raw),t=j.html??j.body??j.content;
+ if(typeof t!=='string')problem('中継が公式HTMLを返しませんでした。');
+ return t;
+}
+async function get(type){
+ const race=current(),status=type==='racelist'?'status':'beforeStatus';
+ if(!race){setStatus(status,'公式出走表URLの日付・場・Rを確認してください。',true);return;}
+ if(type==='beforeinfo'&&card?.race_id!==race.race_id)return;
+ cancel();const i=token;const ctl=new AbortController();pendingRequest=ctl;
+ if(type==='racelist'){card=null;before=null;}else before=null;
+ render();setStatus(status,'公式ページを取得中…');
+ const q=new URL(relay[type]);q.searchParams.set('url',type==='racelist'?race.racecard_url:race.exhibition_url);
+ let timer=setTimeout(()=>ctl.abort(),15000);
+ try{
+  const res=await fetch(q,{signal:ctl.signal,credentials:'omit',cache:'no-store'});
+  if(!res.ok)problem('中継の応答 HTTP '+res.status);
+  const raw=unwrap(await res.text());
+  if(token!==i||current()?.race_id!==race.race_id)return;
+  apply(raw,race,type,'existing_relay');
+ }catch(err){
+  if(token===i)setStatus(status,(err.name==='AbortError'?'時間内に取得できませんでした。':err.message)+'　「取得できないとき」からHTMLを読み込めます。',true);
+ }finally{clearTimeout(timer);if(token===i)pendingRequest=null;}
+}
+async function local(type,file,raw){
+ const race=current(),status=type==='racelist'?'status':'beforeStatus';
+ if(!race){setStatus(status,'先に公式出走表URLを入力してください。',true);return;}
+ if(type==='beforeinfo'&&card?.race_id!==race.race_id)return;
+ cancel();const i=token;
+ if(type==='racelist'){card=null;before=null;}else before=null;
+ render();
+ try{
+  if(file&&file.size>limit)problem('HTMLファイルは5 MiBまでです。');
+  const markup=file?await file.text():raw;
+  if(token!==i||current()?.race_id!==race.race_id)return;
+  apply(markup,race,type,file?'local_file':'pasted_html');
+ }catch(e){if(token===i)setStatus(status,e.message,true);}
+}
+function fmt(value,unit=''){return value===null||value===undefined?'未確認':value+unit;}
+function render(){
+ const race=current(),data=exportAudit(race,card,before);
+ showLinks();$('result').hidden=$('beforeSection').hidden=!data;
+ if(!data){$('entrants').replaceChildren();return;}
+ $('raceHeading').textContent=race.date+' '+race.venue_name+' '+race.race_number+'R　'+race.race_id+' ／ 締切予定 '+(data.deadline_jst?.slice(11,16)||'未確認')+' JST';
+ $('availability').textContent=data.availability_status==='archive_or_after_cutoff'?'締切後の確認。参考資料のみで、締切前の掲載は未確認です。':'参考資料のみ。締切前の掲載は未確認です。';
+ const rows=data.racers.map(row=>{
+  const div=document.createElement('article');div.className='entrant';
+  function line(tag,text){const node=document.createElement(tag);node.textContent=text;div.append(node);}
+  line('h3',row.frame+'号艇　'+row.name+'（'+row.registration_number+'）');
+  for(const [label,x] of [['モーター',row.motor],['ボート',row.boat]]){
+   line('p',label+' '+fmt(x.number)+' ／ 2連率 '+fmt(x.two_place_rate_pct,'%')+' ／ 3連率 '+fmt(x.three_place_rate_pct,'%')+(x.reported_change_indicator?' ／ 変更表示':''));
+   if(x.status!=='reference_only')line('small',x.missing_reason);
+  }
+  line('p','当該展示 '+fmt(row.exhibition.exhibition_time_s,'秒')+' ／ チルト '+fmt(row.exhibition.tilt_deg,'°'));
+  if(before)line('small','部品欄：'+(row.exhibition.parts||'空欄（交換なしと断定しない）'));
+  return div;
+ });
+ $('entrants').replaceChildren(...rows);
+ $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_0.json';
+}
+$('raceUrl').addEventListener('input',()=>{cancel();card=before=null;for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
+$('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
+$('getBefore').onclick=()=>get('beforeinfo');
+$('cardFile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)local('racelist',f);};
+$('beforeFile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)local('beforeinfo',f);};
+$('parseCard').onclick=()=>local('racelist',null,$('cardPaste').value);
+$('parseBefore').onclick=()=>local('beforeinfo',null,$('beforePaste').value);
+$('save').onclick=()=>{
+ const data=exportAudit(current(),card,before);if(!data)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='motor_audit_'+data.race_id+'_v1_0_0.json';
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+};
+render();
+</script></body></html>
