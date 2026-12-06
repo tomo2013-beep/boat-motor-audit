@@ -1,10 +1,10 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.21</title>
+<title>競艇・モーター調査 v1.0.22</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
 input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:100%;padding:9px;border:1px solid #8eabaf;border-radius:6px;margin:5px 0 9px;background:white}button{min-height:44px;padding:6px 13px;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.53;cursor:not-allowed}a{color:#005bbb;text-underline-offset:.16em}summary{min-height:40px;cursor:pointer;font-weight:700;padding:5px 0}.actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.warning{color:var(--warn);font-weight:650}.pill{display:inline-block;border:1px solid var(--line);padding:0 6px;border-radius:8px;font-size:.85em}.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:9px}.entrant{padding:10px;border:1px solid var(--line);border-radius:8px}.entrant h3{margin:0;font-size:1.02rem}.entrant p{margin:4px 0}.filehint{overflow-wrap:anywhere}textarea{min-height:100px}code{overflow-wrap:anywhere}
-</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.21</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.22</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -57,10 +57,16 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="copyAuditStatus" role="status"></p><p id="filename" class="filehint"><small></small></p></section>
 <details id="cardArchives" hidden><summary>出走表を切り替える前に保管した参考資料</summary>
 <p>このブラウザだけに保管されています。別の出走表に取り込まず、JSONとして確認・保存できます。</p>
-<ul id="cardArchiveList"></ul></details>
+<label for="cardArchiveRace">レースIDで絞り込む</label>
+<select id="cardArchiveRace"><option value="">すべてのレース</option></select>
+<p id="cardArchiveCount" role="status"></p>
+<ul id="cardArchiveList"></ul>
+<button type="button" id="backupCardArchive" class="secondary">表示中の以前の資料をまとめてバックアップ</button>
+<p><small>バックアップは保管用です。現在の調査に合体させるファイルではありません。元の資料はこのブラウザに残ります。</small></p>
+<p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.21';
+const VER='1.0.22';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -915,7 +921,7 @@ function prepareHandoff(data){
  if(!data){handoffCache=null;return null;}
  const {created_at_jst,...observable}=data,signature=JSON.stringify(observable);
  if(handoffCache?.signature!==signature){
-  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_21.json'};
+  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_22.json'};
  }
  return handoffCache;
 }
@@ -987,7 +993,7 @@ function render(){
   return div;
  });
  $('entrants').replaceChildren(...rows);
- $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_21.json';
+ $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_22.json';
 }
 $('raceUrl').addEventListener('input',()=>{if(card&&current()?.race_id===card.race_id)return;cancel();card=before=ranking=null;cardRefreshReview=reviewedCardCandidate=null;resetNewCardConsent();setStatus('rankingStatus','前検情報は未取得');histories.clear();setStatus('historyStatus','履歴は未取得');showHistoryImportIssues([]);setStatus('historyDraftStatus','');tokuyamaLot=null;setStatus('tokuyamaLotStatus','追加のモーター表は未取込。');for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
 $('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
@@ -1230,28 +1236,81 @@ function archivedCardRecord(raw){
  if(!r||x.race_id!==r.race_id||x.racecard_refresh_review.race_id!==r.race_id||!Array.isArray(x.racers)||x.racers.length!==6)return null;
  return {race_id:r.race_id,created_at_jst:x.created_at_jst};
 }
-function renderArchivedCards(){
- const list=$('cardArchiveList'),section=$('cardArchives'),entries=[];
+let archiveEntries=[];
+let archiveUnusable=0;
+function readCardArchiveIndex(){
+ const entries=[];let unusable=0;
  try{
   for(let i=0;i<localStorage.length;i++){
    const key=localStorage.key(i);if(!key?.startsWith(archivedCardPrefix))continue;
    const record=archivedCardRecord(localStorage.getItem(key));
    if(record)entries.push({key,...record});
+   else unusable++;
   }
- }catch{}
+ }catch{unusable++;}
  entries.sort((a,b)=>b.key.localeCompare(a.key));
- list.replaceChildren(...entries.map(entry=>{
+ return {entries,unusable};
+}
+function shownArchiveEntries(){
+ const raceId=$('cardArchiveRace').value;
+ return raceId?archiveEntries.filter(e=>e.race_id===raceId):archiveEntries;
+}
+function renderFilteredArchives(){
+ const entries=shownArchiveEntries();
+ $('cardArchiveCount').textContent='表示 '+entries.length+'件／保管 '+archiveEntries.length+'件。'+
+  (archiveUnusable?' 形式を確認できない資料 '+archiveUnusable+'件は対象外です。':'');
+ $('backupCardArchive').disabled=!entries.length;
+ $('cardArchiveList').replaceChildren(...entries.map(entry=>{
   const li=document.createElement('li'),button=document.createElement('button');
   button.type='button';button.className='secondary';button.textContent=entry.race_id+' ／ '+entry.created_at_jst.slice(0,19).replace('T',' ')+' の以前の参考資料JSONを保存';
   button.onclick=()=>{
-   let text;try{text=localStorage.getItem(entry.key);}catch{return;}
-   if(!archivedCardRecord(text))return;
+   let text;try{text=localStorage.getItem(entry.key);}catch{}
+   const record=archivedCardRecord(text);
+   if(record?.race_id!==entry.race_id||record.created_at_jst!==entry.created_at_jst){
+    setStatus('cardArchiveStatus','この資料を確認できないため保存していません。',true);return;
+   }
    downloadAudit({text,name:'motor_audit_'+entry.race_id+'_old_reference_'+entry.created_at_jst.replace(/\D/g,'').slice(0,17)+'.json'});
   };
   li.append(button);return li;
  }));
- section.hidden=!entries.length;
 }
+function renderArchivedCards(){
+ const section=$('cardArchives'),filter=$('cardArchiveRace'),previous=filter.value;
+ const {entries,unusable}=readCardArchiveIndex();
+ archiveEntries=entries;archiveUnusable=unusable;
+ const options=['',...[...new Set(entries.map(x=>x.race_id))].sort().reverse()];
+ filter.replaceChildren(...options.map(id=>{
+  const opt=document.createElement('option');opt.value=id;opt.textContent=id||'すべてのレース';return opt;
+ }));
+ filter.value=options.includes(previous)?previous:'';
+ section.hidden=!entries.length&&!unusable;
+ renderFilteredArchives();
+}
+$('cardArchiveRace').onchange=()=>{setStatus('cardArchiveStatus','');renderFilteredArchives();};
+$('backupCardArchive').onclick=()=>{
+ const visible=shownArchiveEntries(),scope=$('cardArchiveRace').value||null;
+ if(!visible.length)return;
+ const records=[];
+ let bytes=0;
+ try{
+  for(const entry of visible){
+   const auditJSON=localStorage.getItem(entry.key),rec=archivedCardRecord(auditJSON);
+   if(rec?.race_id!==entry.race_id||rec.created_at_jst!==entry.created_at_jst)
+    problem('表示中に読み取れない資料があります。画面を開き直してご確認ください。バックアップは作成しませんでした。');
+   bytes+=auditJSON.length;
+   if(bytes>5*1024*1024)problem('まとめて保存できる容量を超えています。レースIDで絞り込むか、個別に保存してください。');
+   records.push({race_id:rec.race_id,original_created_at_jst:rec.created_at_jst,audit_json:auditJSON});
+  }
+  const backup={schema:'boat-motor-old-reference-backup/1.0',data_type:'archive_backup',handling:'old_reference_only',
+   not_a_current_race_audit:true,created_at_jst:jst(new Date()),selected_race_id:scope,record_count:records.length,records};
+  const text=JSON.stringify(backup,null,2);
+  if(new Blob([text]).size>5*1024*1024)problem('まとめて保存できる容量を超えています。レースIDで絞り込むか、個別に保存してください。');
+  downloadAudit({text,name:'motor_old_reference_backup_'+(scope??'all')+'.json'});
+  setStatus('cardArchiveStatus',records.length+'件の以前の参考資料をバックアップしました。元の資料はこのブラウザに残っています。');
+ }catch(e){
+  setStatus('cardArchiveStatus',e?.name==='SecurityError'?'保存済み資料にアクセスできませんでした。変更はありません。':e.message,true);
+ }
+};
 $('confirmNewCard').onchange=()=>{$('startNewCard').disabled=!$('confirmNewCard').checked;};
 $('startNewCard').onclick=()=>{
  const race=current(),review=cardRefreshReview,candidate=reviewedCardCandidate;
