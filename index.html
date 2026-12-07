@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.63</title>
+<title>競艇・モーター調査 v1.0.64</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -8,13 +8,18 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 [hidden]{display:none!important}section[id]{scroll-margin-top:12px}
 .handoff-summary{background:#f7fbfb;margin:10px 0;padding:10px 12px}.handoff-summary h3{margin:0;font-size:1rem}.handoff-summary p{margin:4px 0}.handoff-summary p:last-child{font-size:.9rem;color:var(--muted)}
 .followup{margin:10px 0}.followup h3{margin:0;font-size:1rem}.followup ul{margin:4px 0;padding-left:1.25rem}.followup li{margin:3px 0}.followup a{display:inline-flex;align-items:center;min-height:44px}details[id]{scroll-margin-top:12px}
+ .motor-export-check{background:#fffaf0;border-color:#e5c273;margin:10px 0;padding:10px 12px}
+ .motor-export-check h3{font-size:1rem;margin:0}
+ .motor-export-check a{display:inline-flex;align-items:center;min-height:44px}
+ .motor-export-check p{margin:3px 0}
+ .motor-export-check.history-complete164{background:#f1faf7;border-color:#a8d7cc}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.63</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.64</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -37,6 +42,11 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="handoffSummaryCounts" role="status"></p>
 <p id="handoffSummaryMissing"></p>
 </section>
+<section id="motorExportCheck164" class="motor-export-check" aria-labelledby="motorExportTitle164" hidden>
+<h3 id="motorExportTitle164">モーター履歴を確認してから出力</h3>
+<p id="motorExportCount164" role="status"></p>
+<p id="motorExportDetail164"></p>
+<a id="motorExportAction164" href="#historySection" hidden>公式履歴の取り込みへ</a></section>
 <div class="actions" aria-label="JSONの保存とコピー">
 <button id="save">要約室用JSONを保存</button>
 <button id="copyAudit" class="secondary">要約室用JSONをコピー</button>
@@ -108,7 +118,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.63';
+const VER='1.0.64';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -396,6 +406,7 @@ function parseMarugameHistory(doc,race,card,now=new Date()){
  all.sort((a,b)=>b.period_end_jst.localeCompare(a.period_end_jst));
  if(all.some((x,i)=>i&&x.period_end_jst>=all[i-1].period_start_jst))problem('履歴の節の日付が重複しています。');
  const target=all.find(x=>x.period_start_jst<=race.date&&race.date<=x.period_end_jst);
+ if(!target&&asOf<race.date)problem('公式履歴は'+asOf+'終了時点で、対象日 '+race.date+' の節がまだ載っていません。機材の照合ができないため採用しません。');
  if(!target||compact(target.racer_name)!==compact(entrant.name))problem('対象日を含む節と使用選手名が出走表と一致しません。旧モーターや別レースの資料は採用しません。');
  const source=motorHistoryUrl(n),ingested=jst(now);
  const meetings=all.filter(x=>historyPeriodAllowed(target.period_start_jst,x.period_end_jst)).slice(0,3)
@@ -1314,6 +1325,19 @@ function officialMotorFinishMarks(m,venue){
  return {official_finish_marks_status:'source_display_only',official_finish_marks:marks,
   ...(usedLegend?{official_finish_marks_legend_url:tokuyamaFinishLegend}:{})};
 }
+function motorHistoryGap164(race,lot,row,history,extraLot){
+ const count=history?.meetings.length??0;
+ if(count>=3)return null;
+ if(lot?.prior_meeting_state==='none_before_official_opening_day')return '新モーターの使用初日で、前節実績はありません。';
+ if(lot?.prior_meeting_state==='no_prior_completed_meetings_if_held_as_announced')return '新モーターの初節予定。実際の割当は未照合です。';
+ if(!row.motor.number)return '出走表のモーター番号が未確認です。';
+ if(!historySupported(race))return 'この会場の使用履歴は未対応です。';
+ const group=kGroupedVenues[race.venue];
+ if(group&&!group.htmlFallback&&(race.date<group.scope.start||race.date>group.scope.end))return 'この開催期間の公式履歴は未確認です。';
+ if(race.venue==='18'&&!selectTokuyamaLot(race,extraLot))return 'このレースのモーター使用期間が未照合です。';
+ if(history)return '公式履歴は取込済みですが、対象レースより前の節は'+count+'節のみ確認できました。';
+ return 'この艇の公式モーター履歴は未取込です。出走表だけでは前節は入りません。';
+}
 function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),ranking=null,refreshReview=null,runEvidence=new Map(),kDayChecks=new Map(),extraLot=null){
  if(!race||card?.race_id!==race.race_id)return null;
  const lot=kojimaLot(race,card,ranking);
@@ -1335,7 +1359,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
     boat:row.boat.number?{venue_code:race.venue,number:row.boat.number,use_start_jst:lot.use_start_jst}:null
   }}:{}),racecard_source_url:race.racecard_url,exhibition:exhibition?{...exhibition.data.get(row.frame),source_url:race.exhibition_url}:exhibitionBlank(),
    precheck:ranking?.data.get(row.frame)??null,equipment_draw_assignment:drawAssignmentFor(race,row,ranking),recent_motor_meetings:(histories.get(row.frame)?.meetings??[]).map(m=>({...m,...officialMotorFinishMarks(m,race.venue)})),recent_runs:[...kRunsForExport(race,histories.get(row.frame),runEvidence.get(row.frame),activeKLot),...groupedVerifiedRuns(race,row,histories.get(row.frame))].sort((a,b)=>b.race_date_jst.localeCompare(a.race_date_jst)||b.race_number-a.race_number),maintenance_history:[],rider_comments:[],
-   performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,precheck:ranking?ranking.data.get(row.frame)?.missing_reason:'公式の前検タイム表は未取得。',recent_motor_history:histories.get(row.frame)?.meetings.length===3?null:histories.has(row.frame)?'照合できた前節が3節未満です。':missingSections.recent_motor_history,start_exhibition:exhibition?.data.get(row.frame)?.start_exhibition?.missing_reason??exhibition?.data.get(row.frame)?.start_exhibition_missing_reason??(exhibition?.data.get(row.frame)?.start_exhibition?null:'スタート展示の進入・STは未取得。')}})),
+   performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,precheck:ranking?ranking.data.get(row.frame)?.missing_reason:'公式の前検タイム表は未取得。',recent_motor_history:motorHistoryGap164(race,lot,row,histories.get(row.frame),extraLot),start_exhibition:exhibition?.data.get(row.frame)?.start_exhibition?.missing_reason??exhibition?.data.get(row.frame)?.start_exhibition_missing_reason??(exhibition?.data.get(row.frame)?.start_exhibition?null:'スタート展示の進入・STは未取得。')}})),
   missing_or_unverified:[...(refreshReview?.race_id===race.race_id?['出走表の差分が未解消。現在の出走情報として使用不可']:[]),'集計期間の実日付・母数',...(card.entrants.some(r=>histories.get(r.frame)?.meetings.length!==3)?['モーター使用者の直近3節（一部または全部）']:[]),'各走のレース番号・展示・ST（未照合の走／未対応場）',...(!ranking||[...ranking.data.values()].some(x=>x.time_s===null)?['前検タイム（一部または全部）']:[]),'整備・部品交換履歴','選手コメント','各機力評価',...(!exhibition||[...exhibition.data.values()].some(row=>!row.start_exhibition||row.start_exhibition.st_status==='unconfirmed')?['スタート展示の進入・ST（一部または全部）']:[]),'締切前に掲載されていたこと',...(!deadline?['締切予定時刻']:[]),...(!exhibition?['当該展示タイム・チルト']:[])]};
 }
 
@@ -1751,12 +1775,51 @@ function showHandoffCoverage(data){
   return li;
  }));
 }
+function showMotorExportCheck164(data){
+ const box=$('motorExportCheck164'),action=$('motorExportAction164'),counts=$('motorExportCount164'),detail=$('motorExportDetail164');
+ box.hidden=!data||!!data.racecard_refresh_review;action.hidden=true;
+ counts.textContent=detail.textContent='';
+ if(box.hidden)return;
+ const rows=data.racers;
+ const full=rows.filter(handoffChecks.priorHistory);
+ const part=rows.filter(r=>r.recent_motor_meetings.length>0&&!handoffChecks.priorHistory(r));
+ const zero=rows.filter(r=>r.recent_motor_meetings.length===0);
+ const lotState=data.equipment_lot_reference?.prior_meeting_state;
+ const noHistory=zero.length===rows.length&&lotState==='none_before_official_opening_day';
+ const scheduled=zero.length===rows.length&&lotState==='no_prior_completed_meetings_if_held_as_announced';
+ const complete=noHistory||full.length===rows.length;
+ box.classList.toggle("history-complete164",complete);
+ counts.classList.toggle('warning',!complete);
+ counts.textContent=noHistory?'新モーターの使用初日：前節実績なし。':
+  scheduled?'新モーターの初節予定：割当・前節実績は未確認。':
+  '過去3節がそろった艇：'+full.length+'/'+rows.length+'艇'+(part.length?' ／ 一部あり '+part.length+'艇':'')+'。';
+ if(complete){
+  detail.textContent=noHistory?'0節は取込忘れではありません。展示・STなどは別項目で確認してください。':'使用履歴が全艇にあります。各走のST・展示などは別項目で確認してください。';
+  return;
+ }
+ const groups=new Map();
+ for(const row of [...zero,...part]){
+  const reason=row.missing_reason_by_section.recent_motor_history;
+  if(reason)groups.set(reason,[...(groups.get(reason)??[]),row]);
+ }
+ detail.textContent=[...groups].map(([why,rs])=>formattedBoats(rs)+'：'+why).join(' ')+
+  ' このまま保存・コピーすると、未確認の項目を残した参考JSONになります。';
+ const next=$('historyQuickLink');
+ if(!scheduled&&!next.hidden){
+  const dest=(next.getAttribute?.('href')||next.href||'').match(/#(?:historySection|handoffCoverage|tokuyamaScope)$/)?.[0];
+  if(!dest)return;
+  action.href=dest;
+  action.textContent=dest==='#historySection'?'公式履歴の取り込みへ':next.textContent;
+  action.hidden=false;
+ }
+}
+function auditFilename164(data){return 'motor_audit_'+data.race_id+'_v'+data.app_version.replaceAll('.','_')+'.json';}
 let handoffCache=null;
 function prepareHandoff(data){
  if(!data){handoffCache=null;return null;}
  const {created_at_jst,...observable}=data,signature=JSON.stringify(observable);
  if(handoffCache?.signature!==signature){
-  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_37.json'};
+  handoffCache={signature,text:JSON.stringify(data,null,2),name:auditFilename164(data)};
  }
  return handoffCache;
 }
@@ -1787,7 +1850,7 @@ function render(){
  showHandoffSummary(data,race);
  showHandoffCoverage(data);
  const review=data?.racecard_refresh_review;
- showFollowup(data,race);
+ showFollowup(data,race);showMotorExportCheck164(data);
  $('cardRefreshReview').hidden=!review;
  $('save').textContent=review?'以前の参考資料JSONを保存':'要約室用JSONを保存';
  $('copyAudit').textContent=review?'以前の参考資料JSONをコピー':'要約室用JSONをコピー';
@@ -1865,12 +1928,12 @@ function render(){
   return div;
  });
  $('entrants').replaceChildren(...rows);
- $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_37.json';
+ $('filename').firstElementChild.textContent=auditFilename164(data);
 }
 $('raceUrl').addEventListener('input',()=>{if(card&&current()?.race_id===card.race_id)return;cancel();card=before=ranking=null;cardRefreshReview=reviewedCardCandidate=null;resetNewCardConsent();setStatus('rankingStatus','前検情報は未取得');histories.clear();kMotorRuns.clear();kMotorDayChecks.clear();kDraftOriginals.clear();clearKRecovery();setStatus('kMotorStatus','');setStatus('kDraftStatus','');setStatus('historyStatus','履歴は未取得');showHistoryImportIssues([]);setStatus('historyDraftStatus','');tokuyamaLot=null;setStatus('tokuyamaLotStatus','追加のモーター表は未取込。');for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
 $('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
 $('getBefore').onclick=()=>get('beforeinfo');
-for(const id of ['precheckQuickLink','historyQuickLink'])$(id).onclick=()=>{
+for(const id of ['precheckQuickLink','historyQuickLink','motorExportAction164'])$(id).onclick=()=>{
  if($(id).getAttribute('href')==='#handoffCoverage')$('handoffCoverage').open=true;
 };
 $('cardFile').onchange=e=>{const f=e.target.files?.[0];e.target.value='';if(f)local('racelist',f);};
