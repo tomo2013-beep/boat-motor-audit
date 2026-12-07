@@ -1,10 +1,10 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.23</title>
+<title>競艇・モーター調査 v1.0.24</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
 input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:100%;padding:9px;border:1px solid #8eabaf;border-radius:6px;margin:5px 0 9px;background:white}button{min-height:44px;padding:6px 13px;border:1px solid var(--accent);border-radius:7px;background:var(--accent);color:white;font-weight:700;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.53;cursor:not-allowed}a{color:#005bbb;text-underline-offset:.16em}summary{min-height:40px;cursor:pointer;font-weight:700;padding:5px 0}.actions{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}.warning{color:var(--warn);font-weight:650}.pill{display:inline-block;border:1px solid var(--line);padding:0 6px;border-radius:8px;font-size:.85em}.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:9px}.entrant{padding:10px;border:1px solid var(--line);border-radius:8px}.entrant h3{margin:0;font-size:1.02rem}.entrant p{margin:4px 0}.filehint{overflow-wrap:anywhere}textarea{min-height:100px}code{overflow-wrap:anywhere}
-</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.23</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.24</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -28,8 +28,8 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <ul id="historyChecklist" aria-label="未読込の公式モーター履歴"></ul>
 <p id="historyStatus" role="status">履歴は未取得</p>
 <details id="kMotorPanel" hidden><summary>徳山：過去の各走を公式成績で照合（任意）</summary>
-<p>先に徳山のモーター使用履歴を読み込んでください。<a href="https://www.boatrace.jp/owpc/pc/extra/data/download.html" rel="noopener noreferrer" target="_blank">BOAT RACE公式の競走成績</a> を解凍し、Kから始まるTXTを選びます。前節の開催期間・名称と、各走のモーター番号・使用選手名が一致した走だけ参考資料として追加します。今節は読み込みません。</p>
-<label for="kMotorFile">解凍した公式の成績TXT</label><input id="kMotorFile" type="file" accept=".txt,text/plain">
+<p>先に徳山のモーター使用履歴を読み込んでください。<a href="https://www.boatrace.jp/owpc/pc/extra/data/download.html" rel="noopener noreferrer" target="_blank">BOAT RACE公式の競走成績</a> のLZHをそのまま選べます。解凍済みのTXTも使えます。前節の開催期間・名称と、各走のモーター番号・使用選手名が一致した走だけ参考資料として追加します。今節は読み込みません。</p>
+<label for="kMotorFile">公式の成績LZH／TXT（最大4件）</label><input id="kMotorFile" type="file" accept=".lzh,.txt,application/x-lzh,application/x-lha,text/plain" multiple>
 <p id="kMotorStatus" role="status"></p></details>
 <ul id="historyImportIssues" aria-label="前回の読込で確認が必要なファイル" hidden></ul>
 <details><summary>使用履歴の下書き（このブラウザのみ）</summary>
@@ -70,7 +70,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.23';
+const VER='1.0.24';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -927,7 +927,7 @@ function prepareHandoff(data){
  if(!data){handoffCache=null;return null;}
  const {created_at_jst,...observable}=data,signature=JSON.stringify(observable);
  if(handoffCache?.signature!==signature){
-  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_23.json'};
+  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_24.json'};
  }
  return handoffCache;
 }
@@ -1000,7 +1000,7 @@ function render(){
   return div;
  });
  $('entrants').replaceChildren(...rows);
- $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_23.json';
+ $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_24.json';
 }
 $('raceUrl').addEventListener('input',()=>{if(card&&current()?.race_id===card.race_id)return;cancel();card=before=ranking=null;cardRefreshReview=reviewedCardCandidate=null;resetNewCardConsent();setStatus('rankingStatus','前検情報は未取得');histories.clear();kMotorRuns.clear();setStatus('kMotorStatus','');setStatus('historyStatus','履歴は未取得');showHistoryImportIssues([]);setStatus('historyDraftStatus','');tokuyamaLot=null;setStatus('tokuyamaLotStatus','追加のモーター表は未取込。');for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
 $('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
@@ -1340,6 +1340,136 @@ $('startNewCard').onclick=()=>{
  setStatus('status','以前の調査を別に保管し、再取得した出走表で新しい調査を開始しました。直前情報・前検・履歴は未取得です。');
  renderArchivedCards();render();
 };
+// Narrow in-memory BOAT RACE K/LH5 reader; format reference: LHa header.doc.md
+// https://github.com/jca02266/lha/blob/master/header.doc.md
+// LH5 table decoding rules adapted from Lhasa (copyright below).
+/*
+Copyright (c) 2011, 2012, Simon Howard
+
+Permission to use, copy, modify, and/or distribute this software
+for any purpose with or without fee is hereby granted, provided
+that the above copyright notice and this permission notice appear
+in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL
+WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR
+CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+function crcK114(bytes){
+ let c=0;
+ for(let i=0;i<bytes.length;i++){
+  c^=bytes[i];
+  for(let q=0;q<8;q++)c=(c>>>1)^((c&1)?0xa001:0);
+ }
+ return c;
+}
+function expandLH5114(src,size){
+ const fail=()=>{throw Error('圧縮データが壊れているか、対応範囲外です。');};
+ if(src.length<7||src.length>512000||!Number.isSafeInteger(size)||size<1||size>2000000)fail();
+ const out=new Uint8Array(size);
+ let bit=0,p=0,symbols=0,blocks=0,work=0;
+ function bits(n){
+  if(bit+n>src.length*8||(work+=n)>15000000)fail();
+  let x=0;
+  for(let i=0;i<n;i++,bit++)x=(x<<1)|((src[bit>>>3]>>>(7-(bit&7)))&1);
+  return x;
+ }
+ function tree(lens){
+  if((work+=lens.length)>15000000)fail();
+  const counts=new Uint16Array(17),codes=new Uint32Array(17),ends=new Uint16Array(17);
+  const byLength=Array.from({length:17},()=>[]);
+  lens.forEach((n,i)=>{if(n){if(n>16)fail();++counts[n];byLength[n].push(i);}});
+  for(let i=1;i<17;i++){codes[i]=(codes[i-1]+counts[i-1])<<1;ends[i]=counts[i];}
+  if(codes[16]+counts[16]!==65536)fail();
+  return ()=>{
+   let x=0;
+   for(let i=1;i<17;i++){x=(x<<1)|bits(1);const off=x-codes[i];if(off>=0&&off<ends[i])return byLength[i][off];}
+   fail();
+  };
+ }
+ function lengths(field,maximum,skip){
+  const count=bits(field);
+  if(!count){const symbol=bits(field);if(symbol>=maximum)fail();return ()=>symbol;}
+  if(count>maximum)fail();
+  const lens=new Uint8Array(count);
+  for(let i=0;i<count;){
+   let n=bits(3);
+   if(n===7){while(bits(1)){if(++n>16)fail();}}
+   lens[i++]=n;
+   if(skip&&i===3){
+    const padding=bits(2);
+    // LHa permits the skipped zero lengths to go beyond n.
+    i+=padding;
+   }
+  }
+  return tree(lens);
+ }
+ function commands(temp){
+  const n=bits(9);
+  if(!n){const symbol=bits(9);if(symbol>=510)fail();return ()=>symbol;}
+  if(n>510)fail();
+  const lens=new Uint8Array(n);
+  for(let i=0;i<n;){
+   const symbol=temp();
+   if(symbol<3){i+=symbol===0?1:symbol===1?bits(4)+3:bits(9)+20;if(i>n)fail();}
+   else lens[i++]=symbol-2;
+  }
+  return tree(lens);
+ }
+ let decode,offset;
+ while(p<size){
+  if(!symbols){
+   if(++blocks>12000)fail();
+   symbols=bits(16);
+   if(!symbols||symbols>size-p)fail();
+   const temp=lengths(5,19,true);
+   decode=commands(temp);offset=lengths(4,14,false);
+  }
+  symbols--;
+  const c=decode();
+  if(c<256)out[p++]=c;
+  else{
+   const n=c-253, k=offset(), distance=(k<2?k:(1<<(k-1))+bits(k-1))+1;
+   if(distance>8192||p+n>size)fail();
+   for(let j=0;j<n;j++){out[p]=p>=distance?out[p-distance]:32;p++;}
+  }
+ }
+ const remainder=src.length*8-bit;
+ if(symbols||remainder>7||bits(remainder)!==0)fail();
+ return out;
+}
+function kInputName116(name){
+ if(typeof name!=='string'||name.length>30)return null;
+ const m=/^K([0-9]{6})(?: ?\([1-9][0-9]{0,3}\))?\.(lzh|txt)$/i.exec(name);
+ if(!m||m[0]!==name)return null;
+ const ext=m[2].toLowerCase();
+ return {dateCode:m[1],ext,canonical:'K'+m[1]+'.'+ext};
+}
+function extractK114(data,filename){
+ const fail=()=>{throw Error('公式Kの単一TXTを収録した対応LZH形式ではありません。解凍済みTXTも選べます。');};
+ const meta=kInputName116(filename);
+ if(data.byteLength<43||data.byteLength>512000||meta?.ext!=='lzh')fail();
+ const b=new Uint8Array(data), v=new DataView(data);
+ // Only the byte layout observed in the official archives: exact level-0 header,
+ // ASCII KYYMMDD.TXT, one -lh5- member, mandatory single-byte EOF marker.
+ if(b[0]!==33||b[19]!==0x20||b[20]!==0||b[21]!==11||String.fromCharCode(...b.subarray(2,7))!=='-lh5-')fail();
+ const at=35, packed=v.getUint32(7,true), size=v.getUint32(11,true), end=at+packed;
+ if(size<1||size>2000000||packed<7||end!==b.length-1||b[end]!==0)fail();
+ let sum=0;for(let i=2;i<at;i++)sum=(sum+b[i])&255;
+ if(sum!==b[1])fail();
+ const name=String.fromCharCode(...b.subarray(22,33));
+ if(!/^K\d{6}\.txt$/i.test(name))fail();
+ if(name.slice(1,7)!==meta.dateCode)throw Error('選んだLZHと中の公式TXTの日付が一致しません。');
+ const plain=expandLH5114(b.subarray(at,end),size);
+ if(crcK114(plain)!==v.getUint16(33,true))throw Error('展開後のCRCが一致しません。ファイルを取得し直してください。');
+ return {plain,name};
+}
+
 function parseTokuyamaK(text,filename){
  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
  if(!/^K\d{6}\.txt$/i.test(filename)||lines[0]!=='STARTK'||lines.at(-1)!=='FINALK')problem('解凍した公式のK成績TXTを指定してください。');
@@ -1384,17 +1514,7 @@ function parseTokuyamaK(text,filename){
  if(!rows.length)problem('徳山で6艇を一意に照合できる競走表がありません。');
  return {day,meetingTitle:clean(meetingTitle),rows,archive:'https://www1.mbrace.or.jp/od2/K/'+digits.slice(0,6)+'/k'+digits.slice(2)+'.lzh'};
 }
-$('kMotorFile').onchange=async e=>{
- const field=e.target,file=field.files?.[0];field.value='';
- const race=current(),activeCard=card;
- if(!file||!activeCard||race?.venue!=='18'||race.date<tokuyamaVerifiedLot.start||race.date>tokuyamaVerifiedLot.through||
-  !histories.size||reviewBlocks('kMotorStatus',race))return;
- try{
-  if(file.size>2000000)problem('2 MB以下の解凍した公式TXTを選んでください。');
-  const bytes=await file.arrayBuffer();
-  if(card!==activeCard||current()?.race_id!==race.race_id||reviewBlocks('kMotorStatus',race))return;
-  if(bytes.byteLength>2000000)problem('公式TXTが大きすぎます。');
-  const parsed=parseTokuyamaK(new TextDecoder('shift_jis',{fatal:true}).decode(bytes),file.name);
+function acceptMotorKDay(parsed,race){
   if(parsed.day<tokuyamaVerifiedLot.start||parsed.day>tokuyamaVerifiedLot.through||parsed.day>=race.date)problem('確認済みモーターロット内の、対象日より前の成績だけを使用できます。');
   let added=0,matched=0,conflicts=0;
   for(const [frame,h] of histories){
@@ -1411,7 +1531,8 @@ $('kMotorFile').onchange=async e=>{
      continue;
     }
     prior.push({...row,meeting_title:meeting.meeting_title,meeting_start_jst:meeting.period_start_jst,meeting_end_jst:meeting.period_end_jst,
-     handling:'reference_only',source_type:'official_competition_daily_k',source_url:parsed.archive,
+     handling:'reference_only',source_type:'official_competition_daily_k',source_url:parsed.archive,source_input_format:parsed.inputFormat,
+     archive_crc_verified:parsed.inputFormat==='lzh',
      motor_history_source_url:meeting.source_url,motor_lot_use_start_jst:lot.use_started_jst,
      motor_assignment_evidence:'explicit_k_motor_number_and_racer_name_within_accepted_prior_meeting',
      ingested_at_jst:jst(new Date()),publication_before_deadline_verified:false});
@@ -1419,9 +1540,49 @@ $('kMotorFile').onchange=async e=>{
    }
    if(prior.length)kMotorRuns.set(frame,prior);
   }
-  setStatus('kMotorStatus',parsed.day+'：照合 '+matched+'走、追加 '+added+'走。'+(conflicts?' 矛盾 '+conflicts+'走は上書きしません。':''),!matched||conflicts>0);
-  render();
- }catch(err){if(card===activeCard&&current()?.race_id===race.race_id)setStatus('kMotorStatus',err.message,true);}
+ return {matched,added,conflicts};
+}
+$('kMotorFile').onchange=async e=>{
+ const field=e.target,files=[...field.files??[]];field.value='';
+ const race=current(),activeCard=card,status='kMotorStatus';
+ if(!files.length||!activeCard||race?.venue!=='18'||race.date<tokuyamaVerifiedLot.start||race.date>tokuyamaVerifiedLot.through||
+  !histories.size||reviewBlocks(status,race))return;
+ if(files.length>4){setStatus(status,'一度に4件まで選んでください。',true);return;}
+ const active=()=>card===activeCard&&current()?.race_id===race.race_id&&!reviewBlocks(status,race);
+ const groups=new Map(),notices=[];
+ let hasIssue=false;
+ for(const file of files){
+  try{
+   const meta=kInputName116(file.name);
+   if(!meta)problem('Kに続く6桁の数字がある公式のLZHまたはTXTを選んでください。');
+   const max=meta.ext==='lzh'?512000:2000000;
+   if(file.size>max)problem(meta.ext==='lzh'?'LZHが対応容量を超えています。':'公式TXTが大きすぎます。');
+   const bytes=await file.arrayBuffer();
+   if(!active())return;
+   if(bytes.byteLength>max)problem('公式成績ファイルが大きすぎます。');
+   const decoded=meta.ext==='lzh'?extractK114(bytes,file.name):{plain:bytes,name:meta.canonical};
+   const parsed={...parseTokuyamaK(new TextDecoder('shift_jis',{fatal:true}).decode(decoded.plain),decoded.name),inputFormat:meta.ext};
+   const key=JSON.stringify([compact(parsed.meetingTitle),parsed.rows]);
+   const group=groups.get(parsed.day)??[];
+   group.push({parsed,key,name:file.name});groups.set(parsed.day,group);
+  }catch(err){hasIssue=true;notices.push(file.name+'：'+err.message);}
+ }
+ if(!active())return;
+ for(const [day,group] of groups){
+  if(new Set(group.map(x=>x.key)).size!==1){
+   notices.push(day+'：同じ日のファイルで成績が一致しないため、どれも取り込みません。');hasIssue=true;continue;
+  }
+  const {parsed}=group.find(x=>x.parsed.inputFormat==='lzh')??group[0];
+  try{
+   const {matched,added,conflicts}=acceptMotorKDay(parsed,race);
+   notices.push(day+'：照合 '+matched+'走、追加 '+added+'走。'+
+    (group.length>1?' 同じ内容 '+(group.length-1)+'件は省略。':'')+
+    (conflicts?' 矛盾 '+conflicts+'走は上書きしません。':''));
+   hasIssue=hasIssue||!matched||conflicts>0;
+  }catch(err){notices.push(day+'：'+err.message);hasIssue=true;}
+ }
+ setStatus(status,notices.join(' ／ '),hasIssue);
+ render();
 };
 function getHandoff(){return prepareHandoff(exportAudit(current(),card,before,new Date(),histories,ranking,cardRefreshReview,kMotorRuns));}
 function downloadAudit(handoff){
