@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.61</title>
+<title>競艇・モーター調査 v1.0.62</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -14,7 +14,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.61</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.62</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -108,7 +108,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.61';
+const VER='1.0.62';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -774,6 +774,14 @@ const heiwaCalendar=Object.freeze([
  ['2026-09-28','2026-10-03'],
  ['2026-10-13','2026-10-18'],['2026-10-22','2026-10-27'],['2026-10-31','2026-11-05'],['2026-11-10','2026-11-14']
 ]);
+const gamaCalendarUrl='https://www.gamagori-kyotei.com/asp/htmlmade/gamagori/01race/PC/01race_sch2026.htm';
+const gamaLotSource='https://www.gamagori-kyotei.com/asp/gamagori/kyogi/kyogihtml/pdf_A4/pdf_A42026112807.pdf#page=1';
+const gamaHistoryBase='https://www.gamagori-kyotei.com/asp/gamagori/kyogi/kyogihtml/motor_result/motor_result';
+const gamaTarget=Object.freeze({start:'2026-11-27',end:'2026-12-02',lot:'2026-08-11'});
+const gamaCalendar=Object.freeze({
+ '2026-09-29':'2026-10-04','2026-10-07':'2026-10-10','2026-10-27':'2026-11-01',
+ '2026-11-09':'2026-11-14','2026-11-21':'2026-11-24'
+});
 const kGroupedVenues=Object.freeze({
  '02':Object.freeze({name:'戸田',id:'toda',calendar:Object.freeze([
   ['2026-10-15','2026-10-19'],
@@ -820,6 +828,8 @@ const kGroupedVenues=Object.freeze({
  calendarSource:'https://www.boatrace-ashiya.com/modules/raceinfo/?page_no=1',
  extraCalendarSource:'https://www.boatrace-ashiya.com/modules/raceinfo/?page_no=2',extraCalendarCutoff:'2026-11-01'}),
  '17':Object.freeze({name:'宮島',id:'miyajima',calendar:miyajimaCalendar,scope:miyajimaScopeDates,lotSource:miyajimaLotSource,calendarSource:miyajimaCalendarSource}),
+ '07':Object.freeze({name:'蒲郡',id:'gamagori',htmlFallback:true,
+  calendar:Object.freeze(Object.entries(gamaCalendar)),scope:gamaTarget,lotSource:gamaLotSource,calendarSource:gamaCalendarUrl}),
  '04':Object.freeze({name:'平和島',id:'heiwajima',calendar:heiwaCalendar,
   scope:Object.freeze({lot:'2026-06-18',start:'2026-11-17',end:'2026-11-22'}),
   lotSource:'https://www.heiwajima.gr.jp/pdf/heiwajima/bangumihyo/202611010200.pdf#page=2',
@@ -830,7 +840,7 @@ function miyajimaDays(start,end){
  return Array.from({length:1+(to-from)/86400000},(_,i)=>new Date(from+i*86400000).toISOString().slice(0,10));
 }
 // Approved only for verified grouped official archives; other venues remain unchanged.
-const groupedVerifiedRunVenues=new Set(['02','04','16','17','20','21']);
+const groupedVerifiedRunVenues=new Set(['02','04','07','16','17','20','21']);
 // Exact columns in the official K result. An absent measurement remains null.
 function groupedKTiming(tail,finish){
  const missing={actual_entry_course:null,st_display:null,st_seconds:null,st_status:'unconfirmed'};
@@ -956,14 +966,6 @@ async function parseGroupedArchiveHistory(files,race,c,now=new Date()){
  });
 }
 
-const gamaCalendarUrl='https://www.gamagori-kyotei.com/asp/htmlmade/gamagori/01race/PC/01race_sch2026.htm';
-const gamaLotSource='https://www.gamagori-kyotei.com/asp/gamagori/kyogi/kyogihtml/pdf_A4/pdf_A42026112807.pdf#page=1';
-const gamaHistoryBase='https://www.gamagori-kyotei.com/asp/gamagori/kyogi/kyogihtml/motor_result/motor_result';
-const gamaTarget=Object.freeze({start:'2026-11-27',end:'2026-12-02',lot:'2026-08-11'});
-const gamaCalendar=Object.freeze({
- '2026-09-29':'2026-10-04','2026-10-07':'2026-10-10','2026-10-27':'2026-11-01',
- '2026-11-09':'2026-11-14','2026-11-21':'2026-11-24'
-});
 function gamaHistoryLink(n){return gamaHistoryBase+'2026112707'+String(n).padStart(3,'0')+'.htm?type=1';}
 function parseGamaHistory(doc,filename,race,c,now=new Date()){
  if(race.venue!=='07'||c?.race_id!==race.race_id||c.entrants.length!==6||karatsuTitle(doc)!=='モーター履歴|BOATRACE蒲郡オフィシャルサイト')
@@ -1766,7 +1768,9 @@ function render(){
   groupedLinks.replaceChildren();groupedLinks.dataset.venue=race.venue;
   $('groupedVenueName').textContent=grouped.name;
   const days=grouped.calendar.flatMap(([a,b])=>miyajimaDays(a,b));
-  $('groupedArchiveHint').textContent=grouped.scope.start+'開始の節が対象です。'+(grouped.htmlFallback?'前3節を揃えるには':'')+'公式成績（LZHか解凍済みTXT）'+days.length+'日分を一度に選択。 ';
+  $('groupedArchiveHint').textContent=grouped.scope.start+'開始の節が対象です。'+(
+   race.venue==='07'?'実進入・STも確認する場合は、履歴HTMLの代わりに':grouped.htmlFallback?'前3節を揃えるには':'')+
+   '公式成績（LZHか解凍済みTXT）'+days.length+'日分を一度に選択。 ';
   for(const day of days){
    const li=document.createElement('li'),link=document.createElement('a');
    link.href=officialKArchiveURL(day);link.textContent=day+' の公式成績 LZH';link.target='_blank';link.rel='noopener noreferrer';li.append(link);groupedLinks.append(li);
