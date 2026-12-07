@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.36</title>
+<title>競艇・モーター調査 v1.0.37</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -8,7 +8,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 [hidden]{display:none!important}section[id]{scroll-margin-top:12px}
 .handoff-summary{background:#f7fbfb;margin:10px 0;padding:10px 12px}.handoff-summary h3{margin:0;font-size:1rem}.handoff-summary p{margin:4px 0}.handoff-summary p:last-child{font-size:.9rem;color:var(--muted)}
 .followup{margin:10px 0}.followup h3{margin:0;font-size:1rem}.followup ul{margin:4px 0;padding-left:1.25rem}.followup li{margin:3px 0}.followup a{display:inline-flex;align-items:center;min-height:44px}details[id]{scroll-margin-top:12px}
-</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.36</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.37</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -49,7 +49,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p>下の件数は公式資料から読み取れた参考値です。前節の着順は公式表示順で、各走のレース番号・進入・ST、締切前の掲載は未確認です。</p>
 <ul id="handoffCoverageList"></ul></details>
 <div id="entrants" class="rows"></div>
-<details><summary>この版の未確認項目</summary><ul><li>集計期間の実日付・母数。率から件数を逆算しません。</li><li>丸亀・鳴門・徳山以外の使用履歴、各走のST・展示タイム・整備履歴、選手コメント。</li><li>出足・行き足・伸び・回り足。</li><li>締切前に掲載されていたこと。アーカイブは参考のみ。</li></ul></details>
+<details><summary>この版の未確認項目</summary><ul><li>集計期間の実日付・母数。率から件数を逆算しません。</li><li>丸亀・鳴門・徳山・津以外の使用履歴、各走のST・展示タイム・整備履歴、選手コメント。</li><li>出足・行き足・伸び・回り足。</li><li>締切前に掲載されていたこと。アーカイブは参考のみ。</li></ul></details>
 </section>
 <section id="beforeSection" hidden><h2>展示（任意）</h2><p>展示タイム・チルト・部品欄を出走表と照合します。スタート展示の進入順とSTは別表から読み取り、前走STや本番の進入とは混ぜません。</p><div class="actions"><button class="secondary" id="getBefore">直前情報を取得</button><a id="officialBefore" target="_blank" rel="noopener">公式直前情報を開く</a></div><p id="beforeStatus" role="status">直前情報は未取得</p>
 <details><summary>取得できないとき：直前情報の保存ファイルを使う</summary><p>HTMLまたはSafariのWebアーカイブ（.webarchive）を選んでください。ZIPは先に展開してください。</p><label for="beforeFile">直前情報の公式ページのファイル</label><input id="beforeFile" type="file" accept=".html,.htm,.webarchive,text/html,application/x-webarchive"><label for="beforePaste">直前情報HTMLを貼り付け</label><textarea id="beforePaste" spellcheck="false"></textarea><button type="button" class="secondary" id="parseBefore">直前情報HTMLを読み取る</button></details></section>
@@ -57,9 +57,9 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p><a id="rankingLink" target="_blank" rel="noopener">公式のモーター抽選結果・前検タイムを開く</a>。保存したHTMLかSafariのWebアーカイブ（.webarchive）を選んでください。ZIPの場合は先に展開してください。前検と当日の展示は別に表示します。</p>
 <label for="rankingFile">前検タイムの公式ページのファイル</label> <input type="file" id="rankingFile" accept=".html,.htm,.webarchive,text/html,application/x-webarchive">
 <p id="rankingStatus" role="status">前検情報は未取得</p></section>
-<section id="historySection" hidden><h2>丸亀・鳴門・徳山：モーター使用履歴（任意）</h2>
+<section id="historySection" hidden><h2>モーター使用履歴（任意）</h2>
 <p>下の未読込一覧から対象号機の「公式履歴」を開き、公式ページをHTMLかSafariのWebアーカイブ（.webarchive）で保存して読み込んでください（鳴門・徳山はリンク先のスマートフォン版）。ZIPは先に展開してください。複数ファイルを選べます。今節の結果は取り込まず、公式資料に載っている前の節を最大3節表示します。</p>
-<label for="historyFiles">公式履歴の保存ファイル</label> <input type="file" id="historyFiles" multiple accept=".html,.htm,.webarchive,text/html,application/x-webarchive">
+<p id="tsuScope" hidden><strong>津：公式モーターデータのHTMLを1つ</strong>保存して選ぶと、対象6艇をまとめて照合します。対象日を含む集計時点が必要です。津はHTML保存で読み込んでください。</p><label for="historyFiles">公式履歴の保存ファイル</label> <input type="file" id="historyFiles" multiple accept=".html,.htm,.webarchive,text/html,application/x-webarchive">
 <div id="tokuyamaScope" hidden><p><small>徳山は公式確認済みの2026/4/20〜12/5に対応。12/6以降は、対象日を含む同じモーターの集計期間と6艇分の番号を公式モーター表で照合してから、使用履歴を読み込んでください。</small></p>
 <p><a href="https://www.boatrace-tokuyama.jp/sp/index.php?page=datafile-mrankdtl" target="_blank" rel="noopener noreferrer">徳山の公式モーター表（スマートフォン版）</a></p>
 <label for="tokuyamaLotFile">徳山の公式モーター表の保存ファイル</label> <input type="file" id="tokuyamaLotFile" accept=".html,.htm,.webarchive,text/html,application/x-webarchive">
@@ -102,7 +102,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.36';
+const VER='1.0.37';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -324,8 +324,10 @@ function historyPeriodAllowed(target,periodEnd){
  return dateOk(target)&&dateOk(periodEnd)&&periodEnd<target;
 }
 const motorHistoryBase='https://www.marugameboat.jp/asp/marugame/kyogi/kyogihtml/motor_result/motor_result15';
-const historySupported=race=>['14','15','18'].includes(race?.venue);
+const tsuHistoryUrl='https://www.boatrace-tsu.com/modules/datafile/';
+const historySupported=race=>['09','14','15','18'].includes(race?.venue);
 function motorHistoryUrl(n,venue='15'){
+ if(venue==='09')return tsuHistoryUrl;
  if(venue==='18')return 'https://www.boatrace-tokuyama.jp/sp/index.php?motor_no='+String(n).padStart(2,'0')+'&page=datafile-motor_hist';
  if(venue==='14')return 'https://www.n14.jp/sp/index.php?motor_no='+String(n)+'&page=datafile-motor_hist';
  return motorHistoryBase+String(n).padStart(3,'0')+'.htm';
@@ -521,6 +523,56 @@ function parseMobileVenueHistory(doc,race,card,now,extraLot=null){
   ...(lot?{motor_lot:{use_started_jst:lot.start,officially_checked_through_jst:lot.through,source_url:lot.source_url,...(lot!==tokuyamaVerifiedLot?{source_method:lot.method,source_ingested_at_jst:lot.ingested_at_jst,archive_original_url:lot.archive_original_url??null,publication_before_deadline_verified:false}:{} )}}:{}),
   independent_content_verification:false,publication_before_deadline_verified:false}};
 }
+
+// Tsu's official desktop index has the edition date, lot start, and all motor histories in one document.
+function parseTsuHistory(doc,race,card,now=new Date()){
+ if(race.venue!=='09'||card?.race_id!==race.race_id||card.entrants?.length!==6)problem('津の照合済み出走表6艇が先に必要です。');
+ const exactly=s=>{const a=[...doc.querySelectorAll(s)];if(a.length!==1)problem('津の公式モーターデータの形式を確認できません。');return a[0];};
+ if(compact(exactly('title').textContent)!=='ボートレース津オフィシャルサイト|モーターデータ')problem('津の公式モーターデータのHTMLを選んでください。');
+ function date(m){return m?fullJstDate(m.slice(1,4).join('/')):null;}
+ const lotLine=[...doc.querySelectorAll('p.item-sml-txt')].filter(x=>compact(x.textContent).includes('現モーターの使用開始'));
+ if(lotLine.length!==1)problem('津の公式使用開始日が一意に確認できません。');
+ const start=date(compact(lotLine[0].textContent).match(/^※現モーターの使用開始:(\d{4})年(\d{1,2})月(\d{1,2})日$/));
+ const dateLabel=compact(exactly('select.selectbox option[selected]').textContent);
+ const through=date(dateLabel.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日終了時点$/));
+ if(!start||!through||start>race.date||through<race.date||through>jst(now).slice(0,10))
+  problem('津の使用開始日から集計時点までに対象日が入りません。対象日を含む公式表を選んでください。');
+ if(new Set(card.entrants.map(e=>e.motor.number)).size!==6||
+    new Set(card.entrants.map(e=>e.registration_number)).size!==6||
+    card.entrants.some((e,i)=>e.frame!==i+1||!Number.isInteger(e.motor.number)||e.motor.number<1||!e.name||!(/^[1-9]\d{3}$/).test(e.registration_number)))
+  problem('津の6艇の機番または登録番号を一意に確認できません。');
+ const units=new Map();
+ for(const unit of doc.querySelectorAll('div.modal_content.history_content')){
+  const hs=[...unit.querySelectorAll('h5.ttl_history')];
+  const n=Number(hs.length===1?compact(hs[0].textContent).match(/^([1-9]\d{0,2})番モーターの節間成績$/)?.[1]:null);
+  if(!card.entrants.some(e=>e.motor.number===n))continue;
+  const tables=[...unit.querySelectorAll('table.tbl_history')],t=tables[0];
+  const head=t?.tHead?.rows;if(tables.length!==1||head?.length!==1||[...head[0].cells].map(c=>compact(c.textContent)).join('|')!=='開催期間|競走タイトル|使用選手|節間成績')problem(n+'号機：津の公式履歴の見出しが確認できません。');
+  const all=[...t.tBodies].flatMap(b=>[...b.rows]).filter(r=>[...r.cells].map(c=>compact(c.textContent)).join('|')!=='開催期間|競走タイトル|使用選手|節間成績').map(row=>{
+   const c=[...row.cells], parts=compact(c[0]?.textContent).split(/[~〜～]/);
+   const dates=parts.map(p=>date(p.match(/^(\d{4})年(\d{1,2})月(\d{1,2})日$/)));
+   const title=clean(c[1]?.textContent),name=clean(c[2]?.textContent),seq=clean(c[3]?.textContent);
+   if(c.length!==4||dates.length!==2||!dates[0]||!dates[1]||dates[0]>dates[1]||dates[0]<start||dates[1]>through||!title||!name)
+    problem(n+'号機：使用期間から外れる行、または未確認の行があります。');
+   return {period_start_jst:dates[0],period_end_jst:dates[1],meeting_title:title,racer_name:name,racer_class:null,registration_number:null,official_finish_sequence:seq||null};
+  }).sort((a,b)=>b.period_end_jst.localeCompare(a.period_end_jst));
+  if(!all.length||all.some((r,i)=>i&&r.period_end_jst>=all[i-1].period_start_jst))problem(n+'号機：期間の重複または履歴の欠落があります。');
+  const old=units.get(n);
+  if(old&&JSON.stringify(old)!==JSON.stringify(all))problem(n+'号機：同じ機番に異なる公式履歴があるため採用しません。');
+  units.set(n,all);
+ }
+ const ingested=jst(now);let sameMeeting=null;
+ return card.entrants.map(e=>{
+  const n=e.motor.number,all=units.get(n)??[],target=all.find(r=>r.period_start_jst<=race.date&&race.date<=r.period_end_jst);
+  if(!target||compact(target.racer_name)!==compact(e.name))problem(e.frame+'号艇（'+n+'号機）：対象開催の使用選手が出走表と一致しません。6艇とも採用しません。');
+  const meetingKey=[target.period_start_jst,target.period_end_jst,compact(target.meeting_title)].join('|');
+  if(sameMeeting&&sameMeeting!==meetingKey)problem('津の対象開催期間・競走名が6艇で一致しません。');sameMeeting=meetingKey;
+  const meetings=all.filter(m=>m.period_end_jst<target.period_start_jst).slice(0,3).map((m,i)=>({...m,prior_meeting_order:i+1,handling:'reference_only',source_url:tsuHistoryUrl,source_as_of_date_jst:through,ingested_at_jst:ingested,pre_race_publication_verified:false}));
+  return {frame:e.frame,motor_number:n,target_start:target.period_start_jst,target_end:target.period_end_jst,meetings,evidence:{id:'tsu_motor_history_'+n,venue_code:'09',source_url:tsuHistoryUrl,method:'local_file',
+   history_coverage:'up_to_three_prior_meetings_displayed_in_source',history_completeness_verified:false,source_as_of_date_jst:through,ingested_at_jst:ingested,page_identity:'tsu_lot_and_six_motors_target_meeting_racer_names_matched',
+   motor_lot:{use_started_jst:start,officially_checked_through_jst:through,source_url:tsuHistoryUrl},independent_content_verification:false,publication_before_deadline_verified:false}};
+ });
+}
 function parseMotorHistory(doc,race,card,now=new Date(),extraLot=null){
  if(!historySupported(race))problem('この履歴読取は丸亀・鳴門・徳山専用です。');
  return race.venue==='15'?parseMarugameHistory(doc,race,card,now):parseMobileVenueHistory(doc,race,card,now,extraLot);
@@ -620,7 +672,7 @@ function matchingHistory(race,lot,e,h){
  return h;
 }
 const missingSections={
- recent_motor_history:'丸亀・鳴門・徳山の公式履歴HTMLで照合できます。未読込またはこの場は未対応です。',
+ recent_motor_history:'丸亀・鳴門・徳山・津の公式履歴HTMLで照合できます。未読込またはこの場は未対応です。',
  recent_runs:'公式資料を取り込んだ場合は、前節ごとの着順・記号を収録。徳山の各走は、公式の成績TXTで照合できた走のみ収録（その他は未確認）。',
  maintenance_history:'整備・部品交換の履歴は未取得。',
  rider_comments:'選手コメントは未取得。',
@@ -853,7 +905,7 @@ function fmt(value,unit=''){return value===null||value===undefined?'未確認':v
 const historyDraftPrefix='motor-audit-history-draft:v1:';
 const historyDraftMax=96*1024;
 function historyDraftScope(race,c,extraLot=null){
- if(!historySupported(race)||c?.race_id!==race.race_id||c.entrants.length!==6)return null;
+ if(race?.venue==='09'||!historySupported(race)||c?.race_id!==race.race_id||c.entrants.length!==6)return null;
  const verifiedLot=race.venue==='18'?selectTokuyamaLot(race,extraLot):null;
  if(race.venue==='18'&&!verifiedLot)return null;
  const roster=c.entrants.map((e,i)=>e.frame===i+1&&/^[1-9]\d{3}$/.test(e.registration_number)&&Number.isInteger(e.motor.number)&&e.motor.number>=1&&e.motor.number<=999
@@ -926,6 +978,7 @@ function readHistoryDraft(race,c,scope){
  return saved.histories.map(h=>draftFragment(h,race,c,scope.verifiedLot));
 }
 function draftUnavailable(race){
+ if(race?.venue==="09")return "津の使用履歴はこの版では下書き未対応です。次回は公式HTMLを選んでください。";
  if(race?.venue==='18'&&race.date<tokuyamaVerifiedLot.start)return '徳山のこの開催期間は下書き未対応です。既存の下書きは変更していません。';
  if(race?.venue==='18'&&race.date>tokuyamaVerifiedLot.through&&!selectTokuyamaLot(race,tokuyamaLot))
   return '徳山は対象日を含む同じ使用期間の公式モーター表を先に読み込んでください。既存の下書きは変更していません。';
@@ -991,13 +1044,13 @@ function showHistoryChecklist(race,data){
  if(race.venue==='18'&&(race.date<tokuyamaVerifiedLot.start||race.date>tokuyamaVerifiedLot.through&&tokuyamaLot?.race_id!==race.race_id))
   text+=' 徳山の対象期間が未確認です。先に上の公式モーター表を確認してください。';
  summary.textContent=text;
- const nodes=pending.map(row=>{
+ const nodes=(race.venue==='09'?pending.slice(0,1):pending).map(row=>{
   const item=document.createElement('li');
   if(!row.motor.number){item.textContent=row.frame+'号艇：モーター番号 未確認';return item;}
   const link=document.createElement('a');
   link.href=motorHistoryUrl(row.motor.number,race.venue);
   link.target='_blank';link.rel='noopener noreferrer';
-  link.textContent=row.frame+'号艇：'+row.motor.number+'号機の公式履歴を開く';
+  link.textContent=race.venue==='09'?'津の公式モーターデータ（6艇共通）':row.frame+'号艇：'+row.motor.number+'号機の公式履歴を開く';
   item.append(link);return item;
  });
  list.replaceChildren(...nodes);list.hidden=!nodes.length;
@@ -1087,13 +1140,13 @@ function prepareHandoff(data){
  if(!data){handoffCache=null;return null;}
  const {created_at_jst,...observable}=data,signature=JSON.stringify(observable);
  if(handoffCache?.signature!==signature){
-  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_36.json'};
+  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_37.json'};
  }
  return handoffCache;
 }
 function render(){
  const race=current(),data=exportAudit(race,card,before,new Date(),histories,ranking,cardRefreshReview,kMotorRuns,kMotorDayChecks,tokuyamaLot);
- showLinks();$('precheckSection').hidden=!data;if(data)$('rankingLink').href=rankingUrl(race);$('historySection').hidden=!(data&&historySupported(race));$('tokuyamaScope').hidden=!(data&&race.venue==='18');$('result').hidden=$('beforeSection').hidden=!data;
+ showLinks();$('precheckSection').hidden=!data;if(data)$('rankingLink').href=rankingUrl(race);$('historySection').hidden=!(data&&historySupported(race));$('tokuyamaScope').hidden=!(data&&race.venue==='18');$('tsuScope').hidden=!(data&&race.venue==='09');$('result').hidden=$('beforeSection').hidden=!data;
  showHistoryChecklist(race,data);
  showHandoffSummary(data,race);
  showHandoffCoverage(data);
@@ -1162,7 +1215,7 @@ function render(){
   return div;
  });
  $('entrants').replaceChildren(...rows);
- $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_36.json';
+ $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_37.json';
 }
 $('raceUrl').addEventListener('input',()=>{if(card&&current()?.race_id===card.race_id)return;cancel();card=before=ranking=null;cardRefreshReview=reviewedCardCandidate=null;resetNewCardConsent();setStatus('rankingStatus','前検情報は未取得');histories.clear();kMotorRuns.clear();kMotorDayChecks.clear();kDraftOriginals.clear();clearKRecovery();setStatus('kMotorStatus','');setStatus('kDraftStatus','');setStatus('historyStatus','履歴は未取得');showHistoryImportIssues([]);setStatus('historyDraftStatus','');tokuyamaLot=null;setStatus('tokuyamaLotStatus','追加のモーター表は未取込。');for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
 $('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
@@ -1197,6 +1250,15 @@ async function importHistory(files){
   showHistoryImportIssues([]);
   for(const file of files){
    try{
+    if(race.venue==='09'){
+     if(/\.webarchive$/i.test(file.name??'')||/webarchive/i.test(file.type??''))problem('津は公式ページのHTML保存ファイルを選んでください。');
+     const source=await archivedMarkup(file,race,'motorhistory');
+     for(const v of parseTsuHistory(readMarkup(source.markup),race,activeCard)){
+      const label=file.name||'名称なしのファイル',group=candidates.get(v.frame)??[];
+      group.push({v,key:historyContent(v),label});candidates.set(v.frame,group);
+     }
+     continue;
+    }
     const source=await archivedMarkup(file,race,'motorhistory');
     if(source.archive&&!activeCard.entrants.some(x=>x.motor.number===source.archiveMeta.motorNumber))
      problem('保存元URLのモーター番号が出走表にありません。');
@@ -1217,6 +1279,12 @@ async function importHistory(files){
   if(card!==activeCard||current()?.race_id!==race.race_id||reviewBlocks('historyStatus',race))return;
   if(race.venue==='18'&&selectTokuyamaLot(race,activeLot)!==selectTokuyamaLot(race,tokuyamaLot)){
    setStatus('historyStatus','読込中に公式モーター表が変わりました。使用履歴をもう一度選んでください。以前の履歴はそのままです。',true);return;
+  }
+  if(race.venue==='09'&&[...candidates].some(([frame,group])=>{
+   const existing=histories.get(frame);return new Set(group.map(x=>x.key)).size!==1||(existing&&historyContent(existing)!==group[0].key);
+  })){
+   issues.push('津の6艇資料に内容の違いがあります。どの艇も新規採用せず、読込済み履歴を保持しました。');
+   setStatus('historyStatus','津の資料に不一致があります。',true);showHistoryImportIssues(issues);return;
   }
   let added=0;
   for(const [frame,group] of candidates){
