@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.30</title>
+<title>競艇・モーター調査 v1.0.31</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -8,7 +8,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 [hidden]{display:none!important}section[id]{scroll-margin-top:12px}
 .handoff-summary{background:#f7fbfb;margin:10px 0;padding:10px 12px}.handoff-summary h3{margin:0;font-size:1rem}.handoff-summary p{margin:4px 0}.handoff-summary p:last-child{font-size:.9rem;color:var(--muted)}
 .followup{margin:10px 0}.followup h3{margin:0;font-size:1rem}.followup ul{margin:4px 0;padding-left:1.25rem}.followup li{margin:3px 0}.followup a{display:inline-flex;align-items:center;min-height:44px}details[id]{scroll-margin-top:12px}
-</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.30</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.31</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -93,7 +93,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.30';
+const VER='1.0.31';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -646,10 +646,11 @@ function officialMotorFinishMarks(m,venue){
  return {official_finish_marks_status:'source_display_only',official_finish_marks:marks,
   ...(usedLegend?{official_finish_marks_legend_url:tokuyamaFinishLegend}:{})};
 }
-function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),ranking=null,refreshReview=null,runEvidence=new Map(),kDayChecks=new Map()){
+function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),ranking=null,refreshReview=null,runEvidence=new Map(),kDayChecks=new Map(),extraLot=null){
  if(!race||card?.race_id!==race.race_id)return null;
  const lot=kojimaLot(race,card,ranking);
  histories=new Map(card.entrants.flatMap(e=>{const h=matchingHistory(race,lot,e,histories.get(e.frame));return h?[[e.frame,h]]:[];}));
+ const activeKLot=selectTokuyamaLot(race,extraLot);
  const deadline=card.deadline_jst,after=!!deadline&&clock>=new Date(deadline);
  return {schema:'boat-motor-audit/1.0',app_version:VER,data_type:'research',handling:'reference_only',race_id:race.race_id,
   race_identity:{race_id:race.race_id,race_date_jst:race.date,venue_code:race.venue,venue_name:race.venue_name,
@@ -658,14 +659,14 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
   availability_status:after?'archive_or_after_cutoff':'not_verified',do_not_fill_missing:true,
   ...(lot?{equipment_lot_reference:lot}:{}),
   ...(refreshReview?.race_id===race.race_id?{racecard_refresh_review:refreshReview}:{}),
-  ...(race.venue==='18'&&histories.size&&kScope(race)?{motor_k_day_coverage:{handling:'reference_only',
-   candidate_days_do_not_prove_scheduled_runs:true,records:buildKCoverage(race,histories,runEvidence,kDayChecks)}}:{}),
+  ...(activeKLot&&histories.size?{motor_k_day_coverage:{handling:'reference_only',
+   candidate_days_do_not_prove_scheduled_runs:true,records:buildKCoverage(race,histories,runEvidence,kDayChecks,activeKLot)}}:{}),
   sources:[card.evidence,...(exhibition?[exhibition.evidence]:[]),...[...histories.values()].map(h=>h.evidence),ranking?.evidence].filter(Boolean),
   racers:card.entrants.map(row=>({...row,...(lot?.use_start_jst?{equipment_identity:{
     motor:row.motor.number?{venue_code:race.venue,number:row.motor.number,use_start_jst:lot.use_start_jst}:null,
     boat:row.boat.number?{venue_code:race.venue,number:row.boat.number,use_start_jst:lot.use_start_jst}:null
   }}:{}),racecard_source_url:race.racecard_url,exhibition:exhibition?{...exhibition.data.get(row.frame),source_url:race.exhibition_url}:exhibitionBlank(),
-   precheck:ranking?.data.get(row.frame)??null,equipment_draw_assignment:drawAssignmentFor(race,row,ranking),recent_motor_meetings:(histories.get(row.frame)?.meetings??[]).map(m=>({...m,...officialMotorFinishMarks(m,race.venue)})),recent_runs:(runEvidence.get(row.frame)??[]).slice().sort((a,b)=>b.race_date_jst.localeCompare(a.race_date_jst)||b.race_number-a.race_number),maintenance_history:[],rider_comments:[],
+   precheck:ranking?.data.get(row.frame)??null,equipment_draw_assignment:drawAssignmentFor(race,row,ranking),recent_motor_meetings:(histories.get(row.frame)?.meetings??[]).map(m=>({...m,...officialMotorFinishMarks(m,race.venue)})),recent_runs:kRunsForExport(race,histories.get(row.frame),runEvidence.get(row.frame),activeKLot).sort((a,b)=>b.race_date_jst.localeCompare(a.race_date_jst)||b.race_number-a.race_number),maintenance_history:[],rider_comments:[],
    performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,precheck:ranking?ranking.data.get(row.frame)?.missing_reason:'公式の前検タイム表は未取得。',recent_motor_history:histories.get(row.frame)?.meetings.length===3?null:histories.has(row.frame)?'照合できた前節が3節未満です。':missingSections.recent_motor_history,start_exhibition:exhibition?.data.get(row.frame)?.start_exhibition?.missing_reason??exhibition?.data.get(row.frame)?.start_exhibition_missing_reason??(exhibition?.data.get(row.frame)?.start_exhibition?null:'スタート展示の進入・STは未取得。')}})),
   missing_or_unverified:[...(refreshReview?.race_id===race.race_id?['出走表の差分が未解消。現在の出走情報として使用不可']:[]),'集計期間の実日付・母数',...(card.entrants.some(r=>histories.get(r.frame)?.meetings.length!==3)?['モーター使用者の直近3節（一部または全部）']:[]),'各走のレース番号・展示・ST（未照合の走／未対応場）',...(!ranking||[...ranking.data.values()].some(x=>x.time_s===null)?['前検タイム（一部または全部）']:[]),'整備・部品交換履歴','選手コメント','各機力評価',...(!exhibition||[...exhibition.data.values()].some(row=>!row.start_exhibition||row.start_exhibition.st_status==='unconfirmed')?['スタート展示の進入・ST（一部または全部）']:[]),'締切前に掲載されていたこと',...(!deadline?['締切予定時刻']:[]),...(!exhibition?['当該展示タイム・チルト']:[])]};
 }
@@ -955,8 +956,9 @@ function doHistoryDraft(mode){
 }
 function showHistoryChecklist(race,data){
  const summary=$('historyChecklistSummary'),list=$('historyChecklist');
- $('kMotorPanel').hidden=!(data&&race.venue==='18'&&race.date>=tokuyamaVerifiedLot.start&&race.date<=tokuyamaVerifiedLot.through);
- $('kMotorFile').disabled=!histories.size;
+ const activeKLot=selectTokuyamaLot(race,tokuyamaLot);
+ $('kMotorPanel').hidden=!(data&&activeKLot);
+ $('kMotorFile').disabled=!activeKLot||![...histories.values()].some(h=>h.meetings.some(m=>kMeetingAllowed(race,h,m,activeKLot)));
  showKCoverage(data?.motor_k_day_coverage?.records??[]);
  const visible=Boolean(data&&historySupported(race));
  if(!visible){
@@ -1072,12 +1074,12 @@ function prepareHandoff(data){
  if(!data){handoffCache=null;return null;}
  const {created_at_jst,...observable}=data,signature=JSON.stringify(observable);
  if(handoffCache?.signature!==signature){
-  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_30.json'};
+  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_31.json'};
  }
  return handoffCache;
 }
 function render(){
- const race=current(),data=exportAudit(race,card,before,new Date(),histories,ranking,cardRefreshReview,kMotorRuns,kMotorDayChecks);
+ const race=current(),data=exportAudit(race,card,before,new Date(),histories,ranking,cardRefreshReview,kMotorRuns,kMotorDayChecks,tokuyamaLot);
  showLinks();$('precheckSection').hidden=!data;if(data)$('rankingLink').href=rankingUrl(race);$('historySection').hidden=!(data&&historySupported(race));$('tokuyamaScope').hidden=!(data&&race.venue==='18');$('result').hidden=$('beforeSection').hidden=!data;
  showHistoryChecklist(race,data);
  showHandoffSummary(data,race);
@@ -1147,7 +1149,7 @@ function render(){
   return div;
  });
  $('entrants').replaceChildren(...rows);
- $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_30.json';
+ $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_31.json';
 }
 $('raceUrl').addEventListener('input',()=>{if(card&&current()?.race_id===card.race_id)return;cancel();card=before=ranking=null;cardRefreshReview=reviewedCardCandidate=null;resetNewCardConsent();setStatus('rankingStatus','前検情報は未取得');histories.clear();kMotorRuns.clear();kMotorDayChecks.clear();setStatus('kMotorStatus','');setStatus('historyStatus','履歴は未取得');showHistoryImportIssues([]);setStatus('historyDraftStatus','');tokuyamaLot=null;setStatus('tokuyamaLotStatus','追加のモーター表は未取込。');for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
 $('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
@@ -1672,27 +1674,35 @@ function parseTokuyamaK(text,filename){
  if(!rows.length)problem('徳山で6艇を一意に照合できる競走表がありません。');
  return {day,meetingTitle:clean(meetingTitle),rows,archive:'https://www1.mbrace.or.jp/od2/K/'+digits.slice(0,6)+'/k'+digits.slice(2)+'.lzh'};
 }
-const kScope=race=>race?.venue==='18'&&race.date>=tokuyamaVerifiedLot.start&&race.date<=tokuyamaVerifiedLot.through;
 function officialKArchiveURL(day){
  const digits=day.replaceAll('-','');
  return 'https://www1.mbrace.or.jp/od2/K/'+digits.slice(0,6)+'/k'+digits.slice(2)+'.lzh';
 }
-function kMeetingAllowed(race,h,m){
- const lot=h.evidence?.motor_lot;
- return kScope(race)&&lot?.use_started_jst===tokuyamaVerifiedLot.start&&lot?.officially_checked_through_jst===tokuyamaVerifiedLot.through&&
-  dateOk(m.period_start_jst)&&dateOk(m.period_end_jst)&&m.period_start_jst>=lot.use_started_jst&&m.period_end_jst<=lot.officially_checked_through_jst&&
-  m.period_end_jst<h.target_start&&m.period_end_jst<race.date&&m.period_end_jst>=m.period_start_jst;
+function kMeetingAllowed(race,h,m,activeLot){
+ const proof=h?.evidence?.motor_lot;
+ return Boolean(activeLot&&proof&&proof.source_url===activeLot.source_url&&proof.use_started_jst===activeLot.start&&
+  dateOk(proof.officially_checked_through_jst)&&proof.officially_checked_through_jst>=race.date&&proof.officially_checked_through_jst<=activeLot.through&&
+  dateOk(h.target_start)&&h.target_start>=activeLot.start&&h.target_start<=race.date&&
+  dateOk(m.period_start_jst)&&dateOk(m.period_end_jst)&&m.period_start_jst>=proof.use_started_jst&&m.period_end_jst<=proof.officially_checked_through_jst&&
+  m.period_end_jst<h.target_start&&m.period_end_jst<race.date&&m.period_end_jst>=m.period_start_jst);
+}
+function kRunsForExport(race,h,runs,activeLot){
+ return (runs??[]).filter(run=>run.venue_code==='18'&&run.motor_number===h?.motor_number&&run.motor_lot_use_start_jst===activeLot?.start&&
+  h.meetings.some(m=>kMeetingAllowed(race,h,m,activeLot)&&run.meeting_start_jst===m.period_start_jst&&run.meeting_end_jst===m.period_end_jst&&
+   compact(run.meeting_title)===compact(m.meeting_title)&&compact(run.racer_name)===compact(m.racer_name)&&
+   dateOk(run.race_date_jst)&&run.race_date_jst>=m.period_start_jst&&run.race_date_jst<=m.period_end_jst));
 }
 function kMeetingKey(frame,h,m){return JSON.stringify([frame,h.motor_number,m.period_start_jst,m.period_end_jst,compact(m.meeting_title),compact(m.racer_name)]);}
-function buildKCoverage(race,known,runEvidence,checks){
+function buildKCoverage(race,known,runEvidence,checks,activeLot){
  const days=new Map();
  for(const [frame,h] of known)for(const meeting of h.meetings){
-  if(!kMeetingAllowed(race,h,meeting))continue;
+  if(!kMeetingAllowed(race,h,meeting,activeLot))continue;
   const from=Date.parse(meeting.period_start_jst+'T00:00:00Z'),through=Date.parse(meeting.period_end_jst+'T00:00:00Z');
   if(through-from>45*86400000)continue;
+  const validRuns=kRunsForExport(race,h,runEvidence.get(frame),activeLot);
   for(let ms=from;ms<=through;ms+=86400000){
    const day=new Date(ms).toISOString().slice(0,10),check=checks.get(day),key=kMeetingKey(frame,h,meeting);
-   const probe=check?.evaluated?.get(key),runs=(runEvidence.get(frame)??[]).filter(r=>r.race_date_jst===day&&r.meeting_start_jst===meeting.period_start_jst&&r.meeting_end_jst===meeting.period_end_jst);
+   const probe=check?.evaluated?.get(key),runs=validRuns.filter(r=>r.race_date_jst===day&&r.meeting_start_jst===meeting.period_start_jst&&r.meeting_end_jst===meeting.period_end_jst);
    const detail={frame,motor_number:h.motor_number,meeting_title:meeting.meeting_title,meeting_start_jst:meeting.period_start_jst,
     meeting_end_jst:meeting.period_end_jst,matched_runs:runs.length,status:runs.length?'reference_runs_matched':probe?'read_no_confirmed_run':'not_read_for_motor_meeting',
     ...(probe?{last_compatible_input_format:probe.inputFormat}:{} )};
@@ -1722,15 +1732,15 @@ function markKConflict(day){
  const state=kMotorDayChecks.get(day)??{evaluated:new Map(),conflict:false};
  state.conflict=true;kMotorDayChecks.set(day,state);
 }
-function acceptMotorKDay(parsed,race){
-  if(parsed.day<tokuyamaVerifiedLot.start||parsed.day>tokuyamaVerifiedLot.through||parsed.day>=race.date)problem('確認済みモーターロット内の、対象日より前の成績だけを使用できます。');
+function acceptMotorKDay(parsed,race,activeLot){
+  if(!activeLot||parsed.day<activeLot.start||parsed.day>activeLot.through||parsed.day>=race.date)problem('確認済みモーターロット内の、対象日より前の成績だけを使用できます。');
   let added=0,matched=0,conflicts=0;
   const state=kMotorDayChecks.get(parsed.day)??{evaluated:new Map(),conflict:false};
   let evaluated=0;
   for(const [frame,h] of histories){
    const lot=h.evidence?.motor_lot;
-   if(lot?.use_started_jst!==tokuyamaVerifiedLot.start||lot?.officially_checked_through_jst!==tokuyamaVerifiedLot.through||parsed.day>=h.target_start)continue;
-   const meeting=h.meetings.find(m=>kMeetingAllowed(race,h,m)&&m.period_start_jst<=parsed.day&&parsed.day<=m.period_end_jst&&compact(m.meeting_title)===compact(parsed.meetingTitle));
+   if(parsed.day>=h.target_start)continue;
+   const meeting=h.meetings.find(m=>kMeetingAllowed(race,h,m,activeLot)&&m.period_start_jst<=parsed.day&&parsed.day<=m.period_end_jst&&compact(m.meeting_title)===compact(parsed.meetingTitle));
    if(!meeting)continue;
    const key=kMeetingKey(frame,h,meeting),previous=state.evaluated.get(key);
    state.evaluated.set(key,{inputFormat:previous?.inputFormat==='lzh'?'lzh':parsed.inputFormat});evaluated++;
@@ -1757,11 +1767,10 @@ function acceptMotorKDay(parsed,race){
 }
 $('kMotorFile').onchange=async e=>{
  const field=e.target,files=[...field.files??[]];field.value='';
- const race=current(),activeCard=card,status='kMotorStatus';
- if(!files.length||!activeCard||race?.venue!=='18'||race.date<tokuyamaVerifiedLot.start||race.date>tokuyamaVerifiedLot.through||
-  !histories.size||reviewBlocks(status,race))return;
+ const race=current(),activeCard=card,status='kMotorStatus',activeLot=selectTokuyamaLot(race,tokuyamaLot);
+ if(!files.length||!activeCard||!activeLot||!histories.size||reviewBlocks(status,race))return;
  if(files.length>4){setStatus(status,'一度に4件まで選んでください。',true);return;}
- const active=()=>card===activeCard&&current()?.race_id===race.race_id&&!reviewBlocks(status,race);
+ const active=()=>card===activeCard&&current()?.race_id===race.race_id&&selectTokuyamaLot(current(),tokuyamaLot)===activeLot&&!reviewBlocks(status,race);
  const groups=new Map(),notices=[];
  let hasIssue=false;
  for(const file of files){
@@ -1788,7 +1797,7 @@ $('kMotorFile').onchange=async e=>{
   }
   const {parsed}=group.find(x=>x.parsed.inputFormat==='lzh')??group[0];
   try{
-   const {matched,added,conflicts}=acceptMotorKDay(parsed,race);
+   const {matched,added,conflicts}=acceptMotorKDay(parsed,race,activeLot);
    notices.push(day+'：照合 '+matched+'走、追加 '+added+'走。'+
     (group.length>1?' 同じ内容 '+(group.length-1)+'件は省略。':'')+
     (conflicts?' 矛盾 '+conflicts+'走は上書きしません。':''));
@@ -1798,7 +1807,7 @@ $('kMotorFile').onchange=async e=>{
  setStatus(status,notices.join(' ／ '),hasIssue);
  render();
 };
-function getHandoff(){return prepareHandoff(exportAudit(current(),card,before,new Date(),histories,ranking,cardRefreshReview,kMotorRuns,kMotorDayChecks));}
+function getHandoff(){return prepareHandoff(exportAudit(current(),card,before,new Date(),histories,ranking,cardRefreshReview,kMotorRuns,kMotorDayChecks,tokuyamaLot));}
 function downloadAudit(handoff){
  const url=URL.createObjectURL(new Blob([handoff.text],{type:'application/json'}));
  const link=document.createElement('a');link.href=url;link.download=handoff.name;
