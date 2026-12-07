@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.33</title>
+<title>競艇・モーター調査 v1.0.34</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -8,7 +8,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 [hidden]{display:none!important}section[id]{scroll-margin-top:12px}
 .handoff-summary{background:#f7fbfb;margin:10px 0;padding:10px 12px}.handoff-summary h3{margin:0;font-size:1rem}.handoff-summary p{margin:4px 0}.handoff-summary p:last-child{font-size:.9rem;color:var(--muted)}
 .followup{margin:10px 0}.followup h3{margin:0;font-size:1rem}.followup ul{margin:4px 0;padding-left:1.25rem}.followup li{margin:3px 0}.followup a{display:inline-flex;align-items:center;min-height:44px}details[id]{scroll-margin-top:12px}
-</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.33</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</style></head><body><header><h1>競艇・モーター調査 <small>v1.0.34</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -73,7 +73,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <label for="kMotorFile">公式の成績LZH／TXT（最大4件）</label><input id="kMotorFile" type="file" accept=".lzh,.txt,application/x-lzh,application/x-lha,text/plain" multiple>
 <p id="kMotorStatus" role="status"></p>
 <details><summary>照合済み成績ファイルの下書き（このブラウザのみ）</summary>
-<p>一致した公式LZH・解凍済みTXTの元ファイルを最大8日・合計500 KiBまで保存できます。復元は同じレースの出走表、必要なら公式モーター表、使用履歴を読み込んでから行います。TXTはLZHのCRC照合済みとして扱いません。</p>
+<p>一致した公式LZH・解凍済みTXTの元ファイルを最大8日・合計500 KiBまで保存できます。復元は同じレースの出走表、必要なら公式モーター表、使用履歴を読み込んでから行います。TXTはLZHのCRC照合済みとして扱いません。再照合できない日があっても、他の日は取り込めます。</p>
 <button type="button" class="secondary" id="saveKDraft">照合済み成績ファイルを保存</button>
 <button type="button" class="secondary" id="restoreKDraft">保存した成績ファイルを再照合</button>
 <p id="kDraftStatus" role="status"></p></details>
@@ -98,7 +98,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.33';
+const VER='1.0.34';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -1081,7 +1081,7 @@ function prepareHandoff(data){
  if(!data){handoffCache=null;return null;}
  const {created_at_jst,...observable}=data,signature=JSON.stringify(observable);
  if(handoffCache?.signature!==signature){
-  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_33.json'};
+  handoffCache={signature,text:JSON.stringify(data,null,2),name:'motor_audit_'+data.race_id+'_v1_0_34.json'};
  }
  return handoffCache;
 }
@@ -1156,7 +1156,7 @@ function render(){
   return div;
  });
  $('entrants').replaceChildren(...rows);
- $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_33.json';
+ $('filename').firstElementChild.textContent='motor_audit_'+race.race_id+'_v1_0_34.json';
 }
 $('raceUrl').addEventListener('input',()=>{if(card&&current()?.race_id===card.race_id)return;cancel();card=before=ranking=null;cardRefreshReview=reviewedCardCandidate=null;resetNewCardConsent();setStatus('rankingStatus','前検情報は未取得');histories.clear();kMotorRuns.clear();kMotorDayChecks.clear();kDraftOriginals.clear();setStatus('kMotorStatus','');setStatus('kDraftStatus','');setStatus('historyStatus','履歴は未取得');showHistoryImportIssues([]);setStatus('historyDraftStatus','');tokuyamaLot=null;setStatus('tokuyamaLotStatus','追加のモーター表は未取込。');for(const id of ['cardFile','beforeFile','cardPaste','beforePaste'])$(id).value='';setStatus('status',current()?'出走表を取得できます。':'公式出走表URLを入力してください。');render();});
 $('raceForm').onsubmit=e=>{e.preventDefault();get('racelist');};
@@ -1739,10 +1739,10 @@ function markKConflict(day){
  const state=kMotorDayChecks.get(day)??{evaluated:new Map(),conflict:false};
  state.conflict=true;kMotorDayChecks.set(day,state);
 }
-function acceptMotorKDay(parsed,race,activeLot){
+function acceptMotorKDay(parsed,race,activeLot,{transactional=false}={}){
   if(!activeLot||parsed.day<activeLot.start||parsed.day>activeLot.through||parsed.day>=race.date)problem('確認済みモーターロット内の、対象日より前の成績だけを使用できます。');
   let added=0,matched=0,conflicts=0;
-  const state=kMotorDayChecks.get(parsed.day)??{evaluated:new Map(),conflict:false};
+  const state={evaluated:new Map(kMotorDayChecks.get(parsed.day)?.evaluated??[]),conflict:false},pending=new Map();
   let evaluated=0;
   for(const [frame,h] of histories){
    const lot=h.evidence?.motor_lot;
@@ -1751,7 +1751,7 @@ function acceptMotorKDay(parsed,race,activeLot){
    if(!meeting)continue;
    const key=kMeetingKey(frame,h,meeting),previous=state.evaluated.get(key);
    state.evaluated.set(key,{inputFormat:previous?.inputFormat==='lzh'?'lzh':parsed.inputFormat});evaluated++;
-   const prior=kMotorRuns.get(frame)??[];
+   const prior=[...(kMotorRuns.get(frame)??[])];
    for(const row of parsed.rows.filter(r=>r.motor_number===h.motor_number&&compact(r.racer_name)===compact(meeting.racer_name)&&(meeting.registration_number===null||meeting.registration_number===r.registration_number))){
     matched++;
     const i=prior.findIndex(x=>x.race_date_jst===row.race_date_jst&&x.race_number===row.race_number);
@@ -1767,18 +1767,20 @@ function acceptMotorKDay(parsed,race,activeLot){
      ingested_at_jst:jst(new Date()),publication_before_deadline_verified:false});
     added++;
    }
-   if(prior.length)kMotorRuns.set(frame,prior);
+   if(prior.length)pending.set(frame,prior);
   }
+ if(transactional&&conflicts)return {matched,added:0,conflicts};
+ for(const [frame,prior] of pending)kMotorRuns.set(frame,prior);
  if(evaluated){state.conflict=conflicts>0;kMotorDayChecks.set(parsed.day,state);}
  return {matched,added,conflicts};
 }
-async function importKFiles(files,{fromDraft=false}={}){
+async function importKFiles(files,{fromDraft=false,initialNotices=[]}={}){
  const race=current(),activeCard=card,status=fromDraft?'kDraftStatus':'kMotorStatus',activeLot=selectTokuyamaLot(race,tokuyamaLot);
  if(!files.length||!activeCard||!activeLot||!histories.size||reviewBlocks(status,race))return;
  if(!fromDraft&&files.length>4){setStatus(status,'一度に4件まで選んでください。',true);return;}
  const active=()=>card===activeCard&&current()?.race_id===race.race_id&&selectTokuyamaLot(current(),tokuyamaLot)===activeLot&&!reviewBlocks(status,race);
- const groups=new Map(),notices=[];
- let hasIssue=false;
+ const groups=new Map(),notices=[...initialNotices];
+ let hasIssue=notices.length>0;
  for(const file of files){
   try{
    const meta=kInputName116(file.name);
@@ -1796,10 +1798,10 @@ async function importKFiles(files,{fromDraft=false}={}){
   }catch(err){hasIssue=true;notices.push(file.name+'：'+err.message);}
  }
  if(!active())return;
- if(fromDraft&&(hasIssue||[...groups].some(([day,g])=>g.length!==1||day<activeLot.start||day>=race.date))){
-  setStatus(status,'保存した成績ファイルの形式または日付を確認できません。再照合せず、既存資料は変更していません。',true);return;
- }
  for(const [day,group] of groups){
+  if(fromDraft&&group.length!==1){
+   notices.push(day+'：保存データに同じ日が複数あるため、この日は取り込みません。');hasIssue=true;continue;
+  }
   if(new Set(group.map(x=>x.key)).size!==1){
    markKConflict(day);
    notices.push(day+'：同じ日のファイルで成績が一致しないため、どれも取り込みません。');hasIssue=true;continue;
@@ -1809,7 +1811,7 @@ async function importKFiles(files,{fromDraft=false}={}){
    notices.push(day+'：現在の資料に矛盾があるため自動で選び直しません。');hasIssue=true;continue;
   }
   try{
-   const {matched,added,conflicts}=acceptMotorKDay(parsed,race,activeLot);
+   const {matched,added,conflicts}=acceptMotorKDay(parsed,race,activeLot,{transactional:fromDraft});
    const earlier=kDraftOriginals.get(day),stronger=earlier?.format==='txt'&&parsed.inputFormat==='lzh'&&earlier.key===item.key;
    if(matched&&!conflicts&&(!earlier||stronger)){
     const inMemory=[...kDraftOriginals.values()].reduce((n,v)=>n+v.bytes.byteLength,0)-(earlier?.bytes.byteLength??0);
@@ -1819,10 +1821,11 @@ async function importKFiles(files,{fromDraft=false}={}){
    }
    notices.push(day+'：照合 '+matched+'走、追加 '+added+'走。'+
     (group.length>1?' 同じ内容 '+(group.length-1)+'件は省略。':'')+
-    (conflicts?' 矛盾 '+conflicts+'走は上書きしません。':''));
+    (conflicts?fromDraft?' 矛盾 '+conflicts+'走があるため、この日は一切追加しません。':' 矛盾 '+conflicts+'走は上書きしません。':''));
    hasIssue=hasIssue||!matched||conflicts>0;
   }catch(err){notices.push(day+'：'+err.message);hasIssue=true;}
  }
+ if(fromDraft&&hasIssue)notices.push('保存済みの下書きは変更していません。');
  setStatus(status,notices.join(' ／ '),hasIssue);
  render();
 }
@@ -1843,29 +1846,41 @@ function decodeKBytes(s){
     s.length%4!==0||/[^A-Za-z0-9+/]/.test(s.replace(/={1,2}$/,'')))problem('保存した成績ファイルのデータを読み取れません。');
  return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
 }
-function loadKDraft(scope){
+function loadKDraft(scope,{recover=false}={}){
  const raw=localStorage.getItem(scope.key);
- if(raw===null)return new Map();
+ if(raw===null)return {files:new Map(),issues:[]};
  if(raw.length>kDraftMaxText)problem('保存済み成績ファイルが上限を超えています。');
  let d;try{d=JSON.parse(raw);}catch{problem('保存済み成績ファイルの形式を確認できません。');}
  if(d?.format!==1||d.race_id!==scope.race_id||JSON.stringify(d.roster)!==JSON.stringify(scope.roster)||
     d.lot_start!==scope.verifiedLot.start||d.lot_source!==scope.verifiedLot.source_url||!Array.isArray(d.files)||d.files.length>kDraftMaxDays)
   problem('保存済み成績ファイルのレース・艇・機番・使用期間を確認できません。');
- const result=new Map();let total=0;
+ const files=new Map(),issues=[],claims=new Map();let total=0;
+ const namedDay=meta=>meta?'20'+meta.dateCode.slice(0,2)+'-'+meta.dateCode.slice(2,4)+'-'+meta.dateCode.slice(4):null;
  for(const entry of d.files){
-  const meta=kInputName116(entry?.name),day=entry?.day;
-  if(!meta||!dateOk(day)||day.slice(2).replaceAll('-','')!==meta.dateCode||
-     day<scope.verifiedLot.start||day>scope.verifiedLot.through||day>=current().date||result.has(day))
-   problem('保存済み成績ファイルの日付または名前に問題があります。');
-  const bytes=decodeKBytes(entry.data);total+=bytes.byteLength;
-  if(total>kDraftMaxBytes)problem('保存済み成績ファイルが上限を超えています。');
-  // TXT has no original archive CRC. This check only detects changes in browser-local storage.
-  const storageCRC=meta.ext==='txt'?entry.storage_crc16:null;
-  if(meta.ext==='txt'&&(!Number.isInteger(storageCRC)||storageCRC!==crcK114(new Uint8Array(bytes))))
-   problem(day+'：保存したTXTの内容が保存時と一致しません。');
-  result.set(day,{name:entry.name,bytes,data:entry.data,storageCRC});
+  const keys=new Set([entry?.day,namedDay(kInputName116(entry?.name))].filter(dateOk));
+  for(const day of keys)claims.set(day,(claims.get(day)??0)+1);
  }
- return result;
+ for(let i=0;i<d.files.length;i++){
+  const entry=d.files[i],meta=kInputName116(entry?.name),day=entry?.day;
+  try{
+   if((claims.get(day)??0)>1||(claims.get(namedDay(meta))??0)>1)
+    problem('保存データに同じ日の記録が複数あるため、この日は取り込みません。');
+   if(!meta||!dateOk(day)||namedDay(meta)!==day||
+      day<scope.verifiedLot.start||day>scope.verifiedLot.through||day>=current().date)
+    problem('保存済み成績ファイルの日付または名前に問題があります。');
+   const bytes=decodeKBytes(entry.data);total+=bytes.byteLength;
+   // TXT has no original archive CRC. This check only detects changes in browser-local storage.
+   const storageCRC=meta.ext==='txt'?entry.storage_crc16:null;
+   if(meta.ext==='txt'&&(!Number.isInteger(storageCRC)||storageCRC!==crcK114(new Uint8Array(bytes))))
+    problem('保存したTXTの内容が保存時と一致しません。');
+   files.set(day,{name:entry.name,bytes,data:entry.data,storageCRC});
+  }catch(err){
+   if(!recover)throw err;
+   issues.push((dateOk(day)?day:'保存データ '+(i+1)+'件目')+'：'+err.message);
+  }
+ }
+ if(total>kDraftMaxBytes)problem('保存済み成績ファイルが上限を超えています。');
+ return {files,issues:[...new Set(issues)]};
 }
 function showKDraftError(err){
  setStatus('kDraftStatus',['SecurityError','QuotaExceededError','ReferenceError'].includes(err.name)?
@@ -1875,7 +1890,7 @@ function showKDraftError(err){
 $('saveKDraft').onclick=()=>{
  const scope=kDraftScope();if(!scope||!kDraftOriginals.size)return;
  try{
-  const files=loadKDraft(scope);
+  const {files}=loadKDraft(scope);
   let added=0;
   for(const [day,raw] of kDraftOriginals){
    if(kMotorDayChecks.get(day)?.conflict)continue;
@@ -1896,9 +1911,12 @@ $('saveKDraft').onclick=()=>{
 $('restoreKDraft').onclick=async()=>{
  const scope=kDraftScope();if(!scope)return;
  try{
-  const files=loadKDraft(scope);
-  if(!files.size){setStatus('kDraftStatus','このレースの成績ファイルの下書きはありません。');return;}
-  await importKFiles([...files.values()].map(f=>({name:f.name,size:f.bytes.byteLength,arrayBuffer:async()=>f.bytes})),{fromDraft:true});
+  const {files,issues}=loadKDraft(scope,{recover:true});
+  if(!files.size){
+   setStatus('kDraftStatus',issues.length?issues.join(' ／ ')+' ／ 再照合できる日はありません。保存済みの下書きは変更していません。':
+    'このレースの成績ファイルの下書きはありません。',issues.length>0);return;
+  }
+  await importKFiles([...files.values()].map(f=>({name:f.name,size:f.bytes.byteLength,arrayBuffer:async()=>f.bytes})),{fromDraft:true,initialNotices:issues});
  }catch(err){showKDraftError(err);}
 };
 $('kMotorFile').onchange=e=>{
