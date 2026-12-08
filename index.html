@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.64</title>
+<title>競艇・モーター調査 v1.0.65</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.64</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.65</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -76,7 +76,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <section id="historySection" hidden><h2>モーター使用履歴（任意）</h2>
 <p>下の未読込一覧から対象号機の「公式履歴」を開き、公式ページをHTMLかSafariのWebアーカイブ（.webarchive）で保存して読み込んでください（鳴門・徳山はリンク先のスマートフォン版）。ZIPは先に展開してください。複数ファイルを選べます。今節の結果は取り込まず、公式資料に載っている前の節を最大3節表示します。</p>
 <p id="miyaScope" hidden><strong id="groupedVenueName"></strong>：<span id="groupedArchiveHint"></span><a href="https://www1.mbrace.or.jp/od2/K/dindex.html" target="_blank" rel="noopener noreferrer">公式成績の配布ページ</a></p><details id="miyaDays" hidden><summary>必要な日別ファイル</summary><ul id="miyaDayLinks"></ul></details><p id="gamaScope" hidden><strong>蒲郡：</strong>2026年11月27日開始の節で、上の出走表を確認してから公式の機番別履歴HTMLを配布時のファイル名のまま選んでください。</p><p id="kiryuScope" hidden><strong>桐生：</strong>モーター使用履歴だけ見る場合は機番別の公式履歴HTMLを選んでください。2026年12月21日の交換より前で、公式日程を照合済みの節が対象です。</p><p id="twoDesktopScope" hidden><strong id="twoDesktopName"></strong>：<a id="twoDesktopIndex" target="_blank" rel="noopener noreferrer">公式モーター一覧</a>と対象6機の公式履歴HTMLを一緒に選択してください。</p><p id="omuraScope" hidden><strong>大村：</strong><a href="https://omurakyotei.jp/data/motor.php" target="_blank" rel="noopener noreferrer">公式モーター成績表</a>と<a href="https://omurakyotei.jp/data/motor_daicho.php" target="_blank" rel="noopener noreferrer">公式台帳</a>のHTMLを一緒に選択すると6艇を照合します。公式日程を照合済みの節が対象です。</p><p id="tsuScope" hidden><strong>津：公式モーターデータのHTMLを1つ</strong>保存して選ぶと、対象6艇をまとめて照合します。対象日を含む集計時点が必要です。津はHTML保存で読み込んでください。</p><p id="karatsuScope" hidden><strong>唐津：</strong><a href="https://www.boatrace-karatsu.jp/modules/datafile/" target="_blank" rel="noopener noreferrer">公式モーター一覧</a>と、下に表示する対象号機の公式履歴をHTML保存して、一緒に選んでください。</p><p id="shimonosekiScope" hidden><strong>下関：</strong><a href="https://www.boatrace-shimonoseki.jp/modules/datafile/" target="_blank" rel="noopener noreferrer">公式モーター一覧</a>と、下の対象号機の公式履歴をHTML保存して、一緒に選んでください。</p><p id="ashiyaScope" hidden><strong>芦屋（部分対応）：</strong><a href="https://www.boatrace-ashiya.com/modules/datafile/" target="_blank" rel="noopener noreferrer">公式モーター台帳</a>と、対象号機ごとの台帳詳細をHTMLで保存し、一緒に選んでください。公式ページにある過去の節だけを取り込みます。</p><p id="fukuokaScope" hidden><strong>福岡：</strong><a href="https://www.boatrace-fukuoka.com/modules/datafile/?page=index_mrankdtl" target="_blank" rel="noopener noreferrer">公式モーター成績一覧</a>と対象号機の履歴をHTMLで保存し、一緒に選んでください。この版で確認した使用期間は2026/02/18〜2026/11/24です。</p><p id="hamanakoScope" hidden><strong>浜名湖：</strong><a href="https://boatrace-hamanako.jp/modules/datafile/" target="_blank" rel="noopener noreferrer">公式モーターランキング</a>と対象号機ごとの公式履歴をHTMLで保存し、一緒に選んでください。</p><p id="edogawaScope" hidden><strong>江戸川：</strong><a href="https://boatrace-edogawa.com/modules/kouryaku/motor_seiseki.php" target="_blank" rel="noopener noreferrer">公式モーター成績</a>と対象号機ごとの節間成績をHTML保存し、一緒に選んでください。</p><label for="historyFiles">公式履歴の保存ファイル</label> <input type="file" id="historyFiles" multiple accept=".html,.htm,.webarchive,text/html,application/x-webarchive">
-<div id="tokuyamaScope" hidden><p><small>徳山は公式確認済みの2026/4/20〜12/5に対応。12/6以降は、対象日を含む同じモーターの集計期間と6艇分の番号を公式モーター表で照合してから、使用履歴を読み込んでください。</small></p>
+<div id="tokuyamaScope" hidden><p><small>徳山は公式確認済みの2026/4/20〜12/7の使用期間は公式表で確認済みです。12/8以降は、対象日を含む同じモーターの集計期間と6艇分の番号を公式モーター表で照合してから、使用履歴を読み込んでください。</small></p>
 <p><a href="https://www.boatrace-tokuyama.jp/sp/index.php?page=datafile-mrankdtl" target="_blank" rel="noopener noreferrer">徳山の公式モーター表（スマートフォン版）</a></p>
 <label for="tokuyamaLotFile">徳山の公式モーター表の保存ファイル</label> <input type="file" id="tokuyamaLotFile" accept=".html,.htm,.webarchive,text/html,application/x-webarchive">
 <p id="tokuyamaLotStatus" class="filehint" role="status">追加のモーター表は未取込。</p></div>
@@ -103,7 +103,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <ul id="kMotorCoverageList"></ul></details></details>
 <ul id="historyImportIssues" aria-label="前回の読込で確認が必要なファイル" hidden></ul>
 <details><summary>使用履歴の下書き（このブラウザのみ）</summary>
-<p>照合済みの履歴だけ保存します。元のHTML・前検・当日展示は保存しません。復元は同じレースで出走表を読み込み直してから行います。徳山の2026/12/6以降は、対象日を含む同じ使用期間の公式モーター表を読み込み直してください。</p>
+<p>照合済みの履歴だけ保存します。元のHTML・前検・当日展示は保存しません。復元は同じレースで出走表を読み込み直してから行います。徳山の2026/12/8以降は、対象日を含む同じ使用期間の公式モーター表を読み込み直してください。</p>
 <button type="button" class="secondary" id="saveHistoryDraft">このブラウザに履歴の下書きを保存</button>
 <button type="button" class="secondary" id="restoreHistoryDraft">履歴の下書きを復元</button>
 <p id="historyDraftStatus" role="status"></p></details></section>
@@ -118,7 +118,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.64';
+const VER='1.0.65';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -417,7 +417,7 @@ function parseMarugameHistory(doc,race,card,now=new Date()){
    independent_content_verification:false,publication_before_deadline_verified:false}};
 }
 
-const tokuyamaVerifiedLot={start:'2026-04-20',through:'2026-12-05',source_url:'https://www.boatrace-tokuyama.jp/modules/datafile/index.php'};
+const tokuyamaVerifiedLot={start:'2026-04-20',through:'2026-12-07',source_url:'https://www.boatrace-tokuyama.jp/modules/datafile/index.php'};
 const tokuyamaIndexUrl='https://www.boatrace-tokuyama.jp/sp/index.php?page=datafile-mrankdtl';
 function isTokuyamaIndexUrl(page){
  try{
@@ -543,6 +543,7 @@ function parseMobileVenueHistory(doc,race,card,now,extraLot=null){
  all.sort((a,b)=>b.period_end_jst.localeCompare(a.period_end_jst));
  if(all.some((x,i)=>i&&x.period_end_jst>=all[i-1].period_start_jst))problem('履歴の節の日付が重複しています。');
  const [entrant]=entries,target=all.find(x=>x.period_start_jst<=race.date&&race.date<=x.period_end_jst);
+ if(tokuyama&&!target&&all.every(x=>x.period_end_jst<race.date))problem('使用期間は照合済みですが、この号機の公式履歴は '+all[0].period_end_jst+' までで、対象日を含む節がまだ確認できません。対象節が公式履歴に載ったら読み込み直してください。');
  if(!target||compact(entrant.name)!==compact(target.racer_name))problem('対象日を含む節と使用選手名が出走表と一致しません。別レース・旧モーターの資料は採用しません。');
  const source=motorHistoryUrl(n,race.venue),ingested=jst(now);
  const eligibleHistory=lot&&lot!==tokuyamaVerifiedLot?all.filter(x=>x.period_end_jst<=lot.through):all;
@@ -1563,9 +1564,9 @@ function draftFragment(h,race,c,verifiedLot){
  if(race.venue==='18'){
   if(!lot||!verifiedLot||lot.use_started_jst!==verifiedLot.start||!dateOk(lot.officially_checked_through_jst)||
      lot.officially_checked_through_jst<race.date||lot.officially_checked_through_jst>verifiedLot.through||
-     lot.source_url!==verifiedLot.source_url||h.target_start<verifiedLot.start)bad();
+     (lot.source_url!==verifiedLot.source_url&&!(verifiedLot===tokuyamaVerifiedLot&&lot.source_url===tokuyamaIndexUrl))||h.target_start<verifiedLot.start)bad();
   lotProof={use_started_jst:lot.use_started_jst,officially_checked_through_jst:lot.officially_checked_through_jst,source_url:lot.source_url};
-  if(verifiedLot!==tokuyamaVerifiedLot){
+  if(verifiedLot!==tokuyamaVerifiedLot||lot.source_url===tokuyamaIndexUrl){
    if(!['local_file','local_safari_webarchive'].includes(lot.source_method)||
       !draftStamp(lot.source_ingested_at_jst)||Date.parse(lot.source_ingested_at_jst)>Date.parse(original.ingested_at_jst)||
       lot.officially_checked_through_jst>lot.source_ingested_at_jst.slice(0,10)||
