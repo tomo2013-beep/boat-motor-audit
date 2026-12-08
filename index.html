@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.83</title>
+<title>競艇・モーター調査 v1.0.84</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.83</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.84</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -87,7 +87,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <h3>まだ読み込んでいない公式履歴</h3>
 <p id="historyChecklistSummary" role="status"></p>
 <ul id="historyChecklist" aria-label="未読込の公式モーター履歴"></ul>
-<p id="historyStatus" role="status">履歴は未取得</p><p><small>徳山・丸亀・鳴門・下関・江戸川・浜名湖・多摩川・びわこ・三国・尼崎・常滑・福岡・津・住之江は「出走表を取得」で前検表とモーター履歴も自動取得します。公式資料が不足した場合は手動で追加できます。</small></p>
+<p id="historyStatus" role="status">履歴は未取得</p><p><small>徳山・丸亀・鳴門・下関・江戸川・浜名湖・多摩川・びわこ・三国・尼崎・常滑・福岡・津・住之江・蒲郡・唐津は「出走表を取得」で前検表とモーター履歴も自動取得します。蒲郡は12/6〜11の開催が対象です。公式資料が不足した場合は手動で追加できます。</small></p>
 <details id="kMotorPanel" hidden><summary>徳山：過去の各走を公式成績で照合（任意）</summary>
 <p>先に徳山のモーター使用履歴を読み込んでください。<a href="https://www.boatrace.jp/owpc/pc/extra/data/download.html" rel="noopener noreferrer" target="_blank">BOAT RACE公式の競走成績</a> のLZHをそのまま選べます。解凍済みのTXTも使えます。前節の開催期間・名称と、各走のモーター番号・使用選手名が一致した走だけ参考資料として追加します。今節は読み込みません。</p>
 <label for="kMotorFile">公式の成績LZH／TXT（最大4件）</label><input id="kMotorFile" type="file" accept=".lzh,.txt,application/x-lzh,application/x-lha,text/plain" multiple>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.83';
+const VER='1.0.84';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -2664,13 +2664,13 @@ async function get(type){
 }
 const motorRelay176=new URL('/motor-official', location.hostname==='tomo2013-beep.github.io'
  ?'https://boat-motor-tokuyama-relay.yuuki20130216.workers.dev':location.origin);
-const autoMotorVenue177=Object.freeze({'03':'江戸川','05':'多摩川','06':'浜名湖','08':'常滑','09':'津','10':'三国','11':'びわこ','12':'住之江','13':'尼崎','14':'鳴門','15':'丸亀','18':'徳山','19':'下関','22':'福岡'});
+const autoMotorVenue177=Object.freeze({'03':'江戸川','05':'多摩川','06':'浜名湖','07':'蒲郡','08':'常滑','09':'津','10':'三国','11':'びわこ','12':'住之江','13':'尼崎','14':'鳴門','15':'丸亀','18':'徳山','19':'下関','22':'福岡','23':'唐津'});
 async function autoMotorHistory177(race,signal,sameRequest){
  const active=card;
  const valid=()=>sameRequest()&&!signal.aborted&&current()?.race_id===race.race_id&&card===active&&!cardRefreshReview;
  if(!valid()||active?.race_id!==race.race_id||active.entrants.length!==6||$('historyFiles').disabled)return;
  const rows=active.entrants;
- const tsu183=race.venue==='09',sum183=race.venue==='12';
+ const tsu183=race.venue==='09',sum183=race.venue==='12',gama184=race.venue==='07',karatsu184=race.venue==='23';
  const tsuPrior183=tsu183&&active.meeting_context166?.start==='2026-11-21'&&race.date==='2026-11-24';
  const sumPrior183=sum183&&active.meeting_context166?.start===suminoeBridge174.start&&race.date>=suminoeBridge174.start&&race.date<=suminoeBridge174.end;
  const drawOK=draw=>rows.every(row=>eligibleMotorPrior170(race,row,draw));
@@ -2689,6 +2689,7 @@ async function autoMotorHistory177(race,signal,sameRequest){
   return raw;
  };
  try{
+  if(gama184&&!gamaCandidateApplicable175(race))problem('蒲郡のこの開催は自動取得の対象外です。');
   setStatus('historyStatus',autoMotorVenue177[race.venue]+'の公式前検表とモーター履歴を自動取得中…');
   if(!ranking){
    const raw=await read('draw','day',race.hd);
@@ -2731,6 +2732,27 @@ async function autoMotorHistory177(race,signal,sameRequest){
    await importHistory([{name:'津の公式モーターデータ.html',size:raw.length,text:async()=>raw}],false,false,true);
    return;
   }
+  if(gama184){
+   const raw=await read('lot',null,null,'20261206');
+   if(!valid()||ranking!==used)return;
+   const lot=parseGamaCandidateLot175(readMarkup(raw),race,active,used,new Date());
+   const sources=[{name:'蒲郡公式モーター一覧.html',size:raw.length,text:async()=>raw}];
+   for(let i=0;i<rows.length;i+=3){
+    const chunk=await Promise.allSettled(rows.slice(i,i+3).map(async(row)=>{
+     const n=row.motor.number;
+     const entry=lot.rates.get(n);
+     if(entry?.href!==gamaCandidateLink175(n))problem('蒲郡の履歴リンクと対象号機が一致しません。');
+     const html=await read('history','motor',String(n).padStart(2,'0'),'20261206');
+     return {name:new URL(entry.href).pathname.split('/').pop(),motorNumber:n,frame:row.frame,size:html.length,text:async()=>html};
+    }));
+    if(!valid()||ranking!==used)return;
+    const absent=chunk.flatMap((x,j)=>x.status==='rejected'?[rows[i+j].frame+'号艇']:[]);
+    if(absent.length)problem('蒲郡の履歴が6艇揃いません（'+absent.join('、')+'）。');
+    sources.push(...chunk.map(x=>x.value));
+   }
+   await importHistory(sources,false,false,true);
+   return;
+  }
   const files=[],miss=[];
   let domesticLot179=null;
   const hama179=race.venue==='06',edo179=race.venue==='03',shimo179=race.venue==='19';
@@ -2743,11 +2765,11 @@ async function autoMotorHistory177(race,signal,sameRequest){
   const prior181=!!scope181&&active.meeting_context166?.start===scope181.start&&race.date>=scope181.start&&race.date<=scope181.end;
   const toko182=race.venue==='08',fuku182=race.venue==='22';
   const priorToko182=toko182&&active.meeting_context166?.start===tokonameBridge171.start&&race.date>=tokonameBridge171.start&&race.date<=tokonameBridge171.end;
-  if(hama179||edo179||shimo179||tama180||biwa180||domain181||toko182||fuku182||sum183){
+  if(hama179||edo179||shimo179||tama180||biwa180||domain181||toko182||fuku182||sum183||karatsu184){
    const priorHama=hama179&&active.meeting_context166?.start===hamaBridge171.start&&race.date>=hamaBridge171.start&&race.date<=hamaBridge171.end;
    const raw=await read('lot',null,null,priorHama?hamaBridge171.edition:priorBiwa180?'23':prior181?'27':priorToko182?tokonameBridge171.edition:sumPrior183?'20261126':null);
    if(!valid()||ranking!==used)return;
-   domesticLot179=(sum183?parseSuminoeLot:fuku182?parseFukuokaLot:miku181?parseMikuniLot173:ama181?parseAmagasakiLot174:tama180?parseTamagawaLot172:biwa180?parseBiwakoLot173:edo179?parseEdoLot:parseShimonosekiLot)(readMarkup(raw),race,active,new Date(),used);
+   domesticLot179=(karatsu184?parseKaratsuLot:sum183?parseSuminoeLot:fuku182?parseFukuokaLot:miku181?parseMikuniLot173:ama181?parseAmagasakiLot174:tama180?parseTamagawaLot172:biwa180?parseBiwakoLot173:edo179?parseEdoLot:parseShimonosekiLot)(readMarkup(raw),race,active,new Date(),used);
    files.push({name:autoMotorVenue177[race.venue]+'公式モーター一覧.html',size:raw.length,text:async()=>raw,isAutoLot178:true});
   }
   for(let i=0;i<needs.length;i+=3){
@@ -3386,7 +3408,14 @@ async function importHistory(files,kiryuRetrospective175=false,wakaRetrospective
     const index=docs.filter(x=>karatsuTitle(x.doc)===gamaIndexTitle175);
     if(index.length!==1)problem('蒲郡の公式モーター一覧が1件必要です。');
     const now=new Date(),lot=parseGamaCandidateLot175(index[0].doc,race,activeCard,activeRanking,now);
-    const p=docs.filter(z=>z!==index[0]).map(z=>parseGamaCandidateDetail175(z.doc,z.f.name,race,activeCard,activeRanking,lot,now));
+    const p=docs.filter(z=>z!==index[0]).map(z=>{
+     const v=parseGamaCandidateDetail175(z.doc,z.f.name,race,activeCard,activeRanking,lot,now);
+     if(automatic176){
+      if(v.motor_number!==z.f.motorNumber||v.frame!==z.f.frame)problem('蒲郡の取得先と号機が一致しません。');
+      v.evidence.method='official_relay';v.evidence.retrieved_at_jst=jst(now);
+     }
+     return v;
+    });
     if(new Set(p.map(v=>v.frame)).size!==6)problem('蒲郡の対象6機の履歴が揃わないか重複があります。');
     for(const v of p)prior166.set(v.frame,[{v,key:historyContent(v),label:'蒲郡公式使用履歴・開催前参考候補'}]);
    }catch(e){if(card===activeCard&&current()?.race_id===race.race_id)setStatus('historyStatus',e.message,true);return;}
@@ -3414,7 +3443,7 @@ async function importHistory(files,kiryuRetrospective175=false,wakaRetrospective
      if(!karatsuDocs.has(file))continue;
      const v=(race.venue==='21'?parseAshiyaHistory:parseKaratsuHistory)(karatsuDocs.get(file),race,activeCard,karatsuLot,new Date(),activeRanking),label=file.name||'名称なしのファイル';
      if(automatic176){
-      if(file.motorNumber!==v.motor_number||!['03','05','06','08','10','11','12','13','19','22'].includes(race.venue))problem('取得先と号機が一致しません。');
+      if(file.motorNumber!==v.motor_number||!['03','05','06','08','10','11','12','13','19','22','23'].includes(race.venue))problem('取得先と号機が一致しません。');
       v.evidence.method='official_relay';v.evidence.retrieved_at_jst=jst(new Date());
       if(file.editionVerified179)v.evidence.detail_edition_backlink_verified=true;
      }
