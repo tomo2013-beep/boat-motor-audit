@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.99</title>
+<title>競艇・モーター調査 v1.0.100</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.99</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.100</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.99';
+const VER='1.0.100';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -2431,7 +2431,12 @@ function parseRanking(doc,race,card,now=new Date()){
   else if(motorCounts.get(m.motor)!==1||boatCounts.get(m.boat)!==1)reason='前検表に同じモーターまたはボート番号が複数あります。';
   const motorOnly=race.venue==='03'&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
     m.motor!==null&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1;
+  const mikuniBoatConflict=reason&&mikuniStatsScope199(race,card)&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
+   Number.isInteger(m.motor)&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
+   Number.isInteger(m.boat)&&Number.isInteger(e.boat.number)&&m.boat!==e.boat.number&&boatCounts.get(m.boat)===1;
+  if(mikuniBoatConflict)reason=e.frame+'号艇：ボート番号のみ不一致（出走表 '+e.boat.number+'／前検表 '+m.boat+'）。ボート集計は保留。';
   drawAssignment.set(e.frame,{status:reason?'unconfirmed':'matched_reference',
+   ...(mikuniBoatConflict?{boat_number_conflict:{racecard:e.boat.number,draw:m.boat},motor_only_match:true,motor_only_number:m.motor}:{}),
    ...(motorOnly?{motor_only_match:true,motor_only_number:m.motor}:{}),
    missing_reason:reason,source_url:source,source_page_date_jst:race.date,
    registration_number:e.registration_number,motor_number:reason?null:m.motor,boat_number:reason?null:m.boat,
@@ -2655,11 +2660,25 @@ const mikuniStatsScope199=(race,card)=>race.venue==='10'&&card.race_id===race.ra
  card.meeting_context166?.start===mikuniBridge173.start&&race.date>=mikuniBridge173.start&&race.date<=mikuniBridge173.end;
 const mikuniMotorDetail199='https://www.boatrace-mikuni.jp/modules/datafile/?page=index_motordata&dtl=27&select=27';
 const mikuniBoatDetail199='https://www.boatrace-mikuni.jp/modules/datafile/?page=index_boat';
+// Scope this partial match to the tested meeting. Do not reuse it for history.
+function mikuniPartialRows200(race,card,ranking){
+ if(!mikuniStatsScope199(race,card)||card.entrants.length!==6||
+  !['motor','boat'].every(k=>card.entrants.every(r=>Number.isInteger(r[k]?.number)&&r[k].number>0)&&new Set(card.entrants.map(r=>r[k].number)).size===6)||
+  new Set(card.entrants.map(r=>r.registration_number)).size!==6)return [];
+ const draws=card.entrants.map(r=>drawAssignmentFor(race,r,ranking));
+ const blocked=card.entrants.filter((r,i)=>draws[i].status!=='matched_reference');
+ if(blocked.length!==1)return [];
+ const e=blocked[0], d=draws[card.entrants.indexOf(e)];
+ return d?.motor_only_match===true&&d.motor_only_number===e.motor.number&&d.boat_number_conflict?.racecard===e.boat.number&&
+   Number.isInteger(d.boat_number_conflict?.draw)&&d.boat_number_conflict.draw!==e.boat.number?[e]:[];
+}
 function desktopEquipmentStats199(doc,race,card,ranking,kind){
  const out=new Map(),rows=card.entrants,boat=kind==='boat',label=boat?'ボート':'モーター';
  const miku=mikuniStatsScope199(race,card),q=miku?mikuniBridge173:amagasakiBridge174;
  if(!['motor','boat'].includes(kind)||!(miku||amagasakiStatsScope198(race,card))||rows.length!==6||
-    new Set(rows.map(r=>r[kind].number)).size!==6||!rows.every(r=>eligibleMotorPrior170(race,r,ranking)))return out;
+    new Set(rows.map(r=>r[kind].number)).size!==6)return out;
+ const partial=miku?mikuniPartialRows200(race,card,ranking):[];
+ if(!partial.length&&!rows.every(r=>eligibleMotorPrior170(race,r,ranking)))return out;
  const one=(sel,expected)=>{const el=doc.querySelectorAll(sel);return el.length===1&&compact(el[0].textContent)===expected;};
  const title='ボートレース'+(miku?'三国':'尼崎')+'OfficialSite-'+(boat?'ボートデータ':'モーターデータ詳細');
  const dateJP=d=>{const [y,m,dd]=d.split('-');return y+'年'+m+'月'+dd+'日';};
@@ -2679,6 +2698,7 @@ function desktopEquipmentStats199(doc,race,card,ranking,kind){
   index.set(n,c);
  }
  for(const r of rows){
+  if(boat&&partial.includes(r))continue;
   const n=r[kind].number,c=index.get(n);
   if(!c||duplicates.has(n)||c.length!==(boat?(miku?9:11):17))continue;
   const hasBoatExtra=boat&&!miku;
@@ -2751,7 +2771,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
  }));
  const wakaBoat=!refreshReview&&card.entrants.length===6&&card.entrants.every(r=>eligibleMotorPrior170(race,r,ranking))
   ?wakaBoatByCard194.get(card):null;
- const shimo=!refreshReview&&scopedEquipmentStats197(race,card)&&card.entrants.length===6&&card.entrants.every(r=>eligibleMotorPrior170(race,r,ranking))
+ const shimo=!refreshReview&&scopedEquipmentStats197(race,card)&&card.entrants.length===6&&(card.entrants.every(r=>eligibleMotorPrior170(race,r,ranking))||mikuniPartialRows200(race,card,ranking).length===1)
   ?shimoStatsByCard195.get(card):null;
  const deadline=card.deadline_jst,after=!!deadline&&clock>=new Date(deadline);
  return {schema:'boat-motor-audit/1.0',app_version:VER,data_type:'research',handling:'reference_only',race_id:race.race_id,
@@ -2768,7 +2788,8 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
    ...(wakaStatistics.has(row.frame)?{motor:{...row.motor,...wakaStatistics.get(row.frame)}}:{}),
    ...(wakaBoat?.has(row.frame)?{boat:{...row.boat,...wakaBoat.get(row.frame)}}:{}),
    ...(shimo?.motor?.has(row.frame)?{motor:{...row.motor,...shimo.motor.get(row.frame)}}:{}),
-   ...(shimo?.boat?.has(row.frame)?{boat:{...row.boat,...shimo.boat.get(row.frame)}}:{}),
+   ...(shimo?.boat?.has(row.frame)?{boat:{...row.boat,...shimo.boat.get(row.frame)}}:
+    !refreshReview&&mikuniPartialRows200(race,card,ranking).includes(row)?{boat:{...row.boat,missing_reason:drawAssignmentFor(race,row,ranking).missing_reason}}:{}),
    ...(!refreshReview&&candidates166.has(row.frame)&&!histories.has(row.frame)&&eligibleMotorPrior170(race,row,ranking)&&candidates166.get(row.frame).race_id===race.race_id&&candidates166.get(row.frame).registration_number===row.registration_number&&candidates166.get(row.frame).motor_number===row.motor.number&&candidates166.get(row.frame).boat_number===row.boat.number?{[candidates166.get(row.frame).retrospective_only?'retrospective_motor_history_candidates':'prior_motor_history_candidates']:{handling:'reference_only',...candidates166.get(row.frame)}}:{}),...(lot?.use_start_jst?{equipment_identity:{
     motor:row.motor.number?{venue_code:race.venue,number:row.motor.number,use_start_jst:lot.use_start_jst}:null,
     boat:row.boat.number?{venue_code:race.venue,number:row.boat.number,use_start_jst:lot.use_start_jst}:null
@@ -3094,7 +3115,7 @@ async function autoMotorHistory177(race,signal,sameRequest){
    const raw=await read('draw','day',race.hd);
    if(!valid())return;
    const next=parseRanking(readMarkup(raw),race,active);
-   if(!drawOK(next))
+   if(!drawOK(next)&&!mikuniPartialRows200(race,active,next).length)
     problem('公式前検表の機材番号が6艇分一致しません。履歴は自動追加しません。');
    if(!ranking){
     next.evidence.method='official_relay';next.evidence.retrieved_at_jst=jst(new Date());
@@ -3104,7 +3125,8 @@ async function autoMotorHistory177(race,signal,sameRequest){
    }
   }
   const used=ranking;
-  if(!drawOK(used))
+  const partial200=mikuniPartialRows200(race,active,used);
+  if(!drawOK(used)&&!partial200.length)
    problem('前検表の機材番号が6艇分一致しません。');
   let karatsuRaw197;
   const karatsuStats197=karatsuStatsScope197(race,active);
@@ -3128,6 +3150,11 @@ async function autoMotorHistory177(race,signal,sameRequest){
     setStatus('historyStatus',progress?race.venue_name+'：公式のモーター・ボート集計を各6艇照合しました。締切前の掲載は未確認。':race.venue_name+'：取得できなかった集計は未確認のままです。既存の履歴は変更していません。',!progress);
     return;
    }
+  }
+  if(partial200.length){
+   const e=partial200[0],d=drawAssignmentFor(race,e,used),counts=shimoStatsByCard195.get(active);
+   setStatus('historyStatus','公式集計：モーター '+(counts?.motor?.size??0)+'/6艇・ボート '+(counts?.boat?.size??0)+'/6艇。'+d.missing_reason+' 過去節履歴の自動追加は保留。締切前の掲載は未確認。',true);
+   return;
   }
   if(race.venue==='14'&&!narutoLot167&&race.date>new Date(Date.parse(narutoVerifiedLot167.through+'T00:00:00Z')+86400000).toISOString().slice(0,10)){
    const lot=parseNarutoLot167(readMarkup(await read('lot')),race,active);
