@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.98</title>
+<title>競艇・モーター調査 v1.0.99</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.98</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.99</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.98';
+const VER='1.0.99';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -2651,18 +2651,25 @@ const karatsuStatsScope197=(race,card)=>race.venue==='23'&&card.race_id===race.r
  card.meeting_context166?.start===karatsuBridge188.start&&race.date>=karatsuBridge188.start&&race.date<=karatsuBridge188.end;
 const amagasakiStatsScope198=(race,card)=>race.venue==='13'&&card.race_id===race.race_id&&
  card.meeting_context166?.start===amagasakiBridge174.start&&race.date>=amagasakiBridge174.start&&race.date<=amagasakiBridge174.end;
-function amagasakiEquipmentStats198(doc,race,card,ranking,kind){
- const out=new Map(),rows=card.entrants,boat=kind==='boat',label=boat?'ボート':'モーター',q=amagasakiBridge174;
- if(!['motor','boat'].includes(kind)||!amagasakiStatsScope198(race,card)||rows.length!==6||
+const mikuniStatsScope199=(race,card)=>race.venue==='10'&&card.race_id===race.race_id&&
+ card.meeting_context166?.start===mikuniBridge173.start&&race.date>=mikuniBridge173.start&&race.date<=mikuniBridge173.end;
+const mikuniMotorDetail199='https://www.boatrace-mikuni.jp/modules/datafile/?page=index_motordata&dtl=27&select=27';
+const mikuniBoatDetail199='https://www.boatrace-mikuni.jp/modules/datafile/?page=index_boat';
+function desktopEquipmentStats199(doc,race,card,ranking,kind){
+ const out=new Map(),rows=card.entrants,boat=kind==='boat',label=boat?'ボート':'モーター';
+ const miku=mikuniStatsScope199(race,card),q=miku?mikuniBridge173:amagasakiBridge174;
+ if(!['motor','boat'].includes(kind)||!(miku||amagasakiStatsScope198(race,card))||rows.length!==6||
     new Set(rows.map(r=>r[kind].number)).size!==6||!rows.every(r=>eligibleMotorPrior170(race,r,ranking)))return out;
  const one=(sel,expected)=>{const el=doc.querySelectorAll(sel);return el.length===1&&compact(el[0].textContent)===expected;};
- if(karatsuTitle(doc)!==(boat?'ボートレース尼崎OfficialSite-ボートデータ':amagasakiDetailTitle174)||
-    !one(boat?'li.use-time':'p.use-time','※現'+label+'の使用開始:2026年04月17日')||
-    !one(boat?'h2.par-title01':'h2.par-title',boat?'集計期間:2026年12月02日以前全節':'2026年12月02日終了時点'))return out;
+ const title='ボートレース'+(miku?'三国':'尼崎')+'OfficialSite-'+(boat?'ボートデータ':'モーターデータ詳細');
+ const dateJP=d=>{const [y,m,dd]=d.split('-');return y+'年'+m+'月'+dd+'日';};
+ if(karatsuTitle(doc)!==title||!one(boat?'li.use-time':'p.use-time','※現'+label+'の使用開始:'+dateJP(q.lot))||
+    !one(boat?'h2.par-title01':'h2.par-title',(boat?'集計期間:':'')+dateJP(q.prior)+(boat?'以前全節':'終了時点')))return out;
  const tables=doc.querySelectorAll('table.par-table01');
  if(tables.length!==1)return out;
  const t=tables[0],head=Array.from(t.tHead?.rows[0]?.cells??[],c=>compact(c.textContent)).join('|');
- if(head!==(boat?'ボート番号|節数|2連対率|勝率|事故率|1着|2着|3着|出走回数|優出回数|優勝回数':
+ if(head!==(boat?(miku?'ボート番号|2連対率|勝率|1着|2着|3着|出走回数|優出回数|優勝回数':
+    'ボート番号|節数|2連対率|勝率|事故率|1着|2着|3着|出走回数|優出回数|優勝回数'):
     'モーター番号|2連対率|勝率|1着|2着|3着|出走回数|優出回数|優勝回数|平均展示タイム|最高タイム(1800m)|決まり手分析'))return out;
  const index=new Map(),duplicates=new Set(),int=s=>/^\d{1,4}$/.test(s)?Number(s):NaN;
  for(const tr of [...t.tBodies].flatMap(b=>Array.from(b.rows))){
@@ -2673,14 +2680,15 @@ function amagasakiEquipmentStats198(doc,race,card,ranking,kind){
  }
  for(const r of rows){
   const n=r[kind].number,c=index.get(n);
-  if(!c||duplicates.has(n)||c.length!==(boat?11:17))continue;
-  const [first,second,third,starts]=c.slice(boat?5:3,boat?9:7).map(int);
+  if(!c||duplicates.has(n)||c.length!==(boat?(miku?9:11):17))continue;
+  const hasBoatExtra=boat&&!miku;
+  const [first,second,third,starts]=c.slice(hasBoatExtra?5:3,hasBoatExtra?9:7).map(int);
   if(!starts||![first,second,third,starts].every(Number.isInteger)||first+second+third>starts)continue;
-  const pct=x=>Math.round(10000*x/starts)/100,two=pct(first+second),three=pct(first+second+third),advertised=c[boat?2:1];
+  const pct=x=>Math.round(10000*x/starts)/100,two=pct(first+second),three=pct(first+second+third),advertised=c[hasBoatExtra?2:1];
   if(!/^\d{1,3}\.\d{2}$/.test(advertised)||Number(advertised)!==two||
      two!==r[kind].two_place_rate_pct||three!==r[kind].three_place_rate_pct)continue;
   out.set(r.frame,{sample_count:starts,period_start_jst:q.lot,period_end_jst:q.prior,missing_reason:null,
-   statistics_evidence:{source_url:boat?'https://www.boatrace-amagasaki.jp/modules/datafile/?page=index_boat':q.source,
+   statistics_evidence:{source_url:miku?(boat?mikuniBoatDetail199:mikuniMotorDetail199):(boat?'https://www.boatrace-amagasaki.jp/modules/datafile/?page=index_boat':q.source),
     matched_racecard_source_url:race.racecard_url,draw_assignment_source_url:drawAssignmentFor(race,r,ranking).source_url,
     ingested_at_jst:jst(new Date()),source_as_of_date_jst:q.prior,first_places:first,second_places:second,third_places:third,
     period_start_basis:'official_current_lot_scope_not_individual_first_run',sample_basis:'official_starts',
@@ -2689,7 +2697,7 @@ function amagasakiEquipmentStats198(doc,race,card,ranking,kind){
  return out;
 }
 
-const scopedEquipmentStats197=(race,card)=>shimoStatsScope195(race,card)||karatsuStatsScope197(race,card)||amagasakiStatsScope198(race,card);
+const scopedEquipmentStats197=(race,card)=>shimoStatsScope195(race,card)||karatsuStatsScope197(race,card)||amagasakiStatsScope198(race,card)||mikuniStatsScope199(race,card);
 function karatsuEquipmentStats197(doc,race,card,ranking,kind){
  const out=new Map(),rows=card.entrants,boat=kind==='boat',label=boat?'ボート':'モーター';
  if(!['boat','motor'].includes(kind)||!karatsuStatsScope197(race,card)||rows.length!==6||
@@ -3101,9 +3109,10 @@ async function autoMotorHistory177(race,signal,sameRequest){
   let karatsuRaw197;
   const karatsuStats197=karatsuStatsScope197(race,active);
   const amagasakiStats198=amagasakiStatsScope198(race,active);
+  const mikuniStats199=mikuniStatsScope199(race,active);
   if(shimoMissing.length){
    const entries=await Promise.allSettled(shimoMissing.map(async kind=>[kind,
-     (karatsuStats197?karatsuEquipmentStats197:amagasakiStats198?amagasakiEquipmentStats198:shimoEquipmentStats195)(readMarkup(
+     (karatsuStats197?karatsuEquipmentStats197:(amagasakiStats198||mikuniStats199)?desktopEquipmentStats199:shimoEquipmentStats195)(readMarkup(
        await ((karatsuStats197||amagasakiStats198)&&kind==='motor'?(karatsuRaw197=read('lot',null,null,amagasakiStats198?amagasakiBridge174.edition:null)):read(kind==='motor'?'motor_stats':'boat_stats'))),
        race,active,used,kind)]));
    if(!valid()||ranking!==used)return;
