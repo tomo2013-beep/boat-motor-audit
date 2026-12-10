@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.102</title>
+<title>競艇・モーター調査 v1.0.103</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.102</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.103</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.102';
+const VER='1.0.103';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -836,7 +836,7 @@ function parseMikuniLot173(doc,race,c,now=new Date(),ranking=null){
  const options=[...doc.querySelectorAll('select option[selected]')].filter(o=>o.getAttribute('value')===scope.edition&&compact(o.textContent)==='2026年11月26日終了時点');
  if(!options.length)return parseShimonosekiLot(doc,race,c,now,ranking);
  if(race.venue!=='10'||c?.race_id!==race.race_id||c.entrants.length!==6||c.meeting_context166?.start!==scope.start||
-  race.date<scope.start||race.date>scope.end||!ranking||(!c.entrants.every(e=>drawAssignmentFor(race,e,ranking).status==='matched_reference')&&!mikuniPartialRows200(race,c,ranking).length))
+  race.date<scope.start||race.date>scope.end||!ranking||(!c.entrants.every(e=>drawAssignmentFor(race,e,ranking).status==='matched_reference')&&!scopedBoatConflictRows203(race,c,ranking).length))
    return parseShimonosekiLot(doc,race,c,now,ranking);
  if(karatsuTitle(doc)!==twoDesktopVenues['10'].index)problem('三国の公式モーター一覧を指定してください。');
  const startLines=[...doc.querySelectorAll('p.item-sml-txt')].map(e=>compact(e.textContent)).filter(s=>s.startsWith('※現モーターの使用開始'));
@@ -1654,7 +1654,7 @@ function parseAshiyaPriorLot174(doc,race,c,ranking,now=new Date()){
  const s=ashiyaBridge174;
  if(race.venue!=='21'||karatsuTitle(doc)!==ashiyaIndexTitle||c?.race_id!==race.race_id||c.entrants.length!==6||
   new Set(c.entrants.map(e=>e.motor.number)).size!==6||c.meeting_context166?.start!==s.start||race.date<s.start||race.date>s.end||
-  !ranking||!c.entrants.every(e=>drawAssignmentFor(race,e,ranking).status==='matched_reference')||s.prior>jst(now).slice(0,10))
+  !ranking||(!c.entrants.every(e=>drawAssignmentFor(race,e,ranking).status==='matched_reference')&&!scopedBoatConflictRows203(race,c,ranking).length)||s.prior>jst(now).slice(0,10))
    problem('芦屋の開催前候補には確認対象の出走表・当日の公式抽選結果・公式台帳一覧が必要です。');
  const starts=[...doc.querySelectorAll('p.item-text')].map(x=>compact(x.textContent)).filter(x=>x.startsWith('※現モーターの使用開始'));
  const panels=[...doc.querySelectorAll('.motor-tbl')].filter(p=>[...p.querySelectorAll('h3')].some(h=>compact(h.textContent)==='2026年11月25日終了時点'));
@@ -1683,7 +1683,8 @@ function parseAshiyaPriorLot174(doc,race,c,ranking,now=new Date()){
 async function parseAshiyaPriorK174(files,index,race,c,ranking,now=new Date()){
  const lot=parseAshiyaPriorLot174(index,race,c,ranking,now),v=await parseGroupedArchiveHistory(files,race,c,now);
  if(v.length!==6)problem('芦屋の公式K成績で6艇の前3節を確認できません。');
- return v.map(x=>{
+ const held=new Set(scopedBoatConflictRows203(race,c,ranking).map(e=>e.frame));
+ return v.filter(x=>!held.has(x.frame)).map(x=>{
   const entrant=c.entrants.find(e=>e.frame===x.frame&&e.motor.number===x.motor_number);
   if(!entrant||x.target_start!==ashiyaBridge174.start||x.target_end!==ashiyaBridge174.end||x.meetings.length!==3||
     x.meetings.some(m=>m.period_start_jst<lot.start||m.period_end_jst>lot.through))
@@ -2431,12 +2432,12 @@ function parseRanking(doc,race,card,now=new Date()){
   else if(motorCounts.get(m.motor)!==1||boatCounts.get(m.boat)!==1)reason='前検表に同じモーターまたはボート番号が複数あります。';
   const motorOnly=race.venue==='03'&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
     m.motor!==null&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1;
-  const mikuniBoatConflict=reason&&mikuniStatsScope199(race,card)&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
+  const scopedBoatConflict=reason&&(mikuniStatsScope199(race,card)||ashiyaStatsScope202(race,card))&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
    Number.isInteger(m.motor)&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
    Number.isInteger(m.boat)&&Number.isInteger(e.boat.number)&&m.boat!==e.boat.number&&boatCounts.get(m.boat)===1;
-  if(mikuniBoatConflict)reason=e.frame+'号艇：ボート番号のみ不一致（出走表 '+e.boat.number+'／前検表 '+m.boat+'）。ボート集計は保留。';
+  if(scopedBoatConflict)reason=e.frame+'号艇：ボート番号のみ不一致（出走表 '+e.boat.number+'／前検表 '+m.boat+'）。ボート集計は保留。';
   drawAssignment.set(e.frame,{status:reason?'unconfirmed':'matched_reference',
-   ...(mikuniBoatConflict?{boat_number_conflict:{racecard:e.boat.number,draw:m.boat},motor_only_match:true,motor_only_number:m.motor}:{}),
+   ...(scopedBoatConflict?{boat_number_conflict:{racecard:e.boat.number,draw:m.boat},motor_only_match:true,motor_only_number:m.motor}:{}),
    ...(motorOnly?{motor_only_match:true,motor_only_number:m.motor}:{}),
    missing_reason:reason,source_url:source,source_page_date_jst:race.date,
    registration_number:e.registration_number,motor_number:reason?null:m.motor,boat_number:reason?null:m.boat,
@@ -2661,8 +2662,8 @@ const mikuniStatsScope199=(race,card)=>race.venue==='10'&&card.race_id===race.ra
 const mikuniMotorDetail199='https://www.boatrace-mikuni.jp/modules/datafile/?page=index_motordata&dtl=27&select=27';
 const mikuniBoatDetail199='https://www.boatrace-mikuni.jp/modules/datafile/?page=index_boat';
 // Scope this partial match to the tested meeting. Do not reuse it for history.
-function mikuniPartialRows200(race,card,ranking){
- if(!mikuniStatsScope199(race,card)||card.entrants.length!==6||
+function scopedBoatConflictRows203(race,card,ranking){
+ if(!(mikuniStatsScope199(race,card)||ashiyaStatsScope202(race,card))||card.entrants.length!==6||
   !['motor','boat'].every(k=>card.entrants.every(r=>Number.isInteger(r[k]?.number)&&r[k].number>0)&&new Set(card.entrants.map(r=>r[k].number)).size===6)||
   new Set(card.entrants.map(r=>r.registration_number)).size!==6)return [];
  const draws=card.entrants.map(r=>drawAssignmentFor(race,r,ranking));
@@ -2677,7 +2678,7 @@ function desktopEquipmentStats199(doc,race,card,ranking,kind){
  const miku=mikuniStatsScope199(race,card),q=miku?mikuniBridge173:amagasakiBridge174;
  if(!['motor','boat'].includes(kind)||!(miku||amagasakiStatsScope198(race,card))||rows.length!==6||
     new Set(rows.map(r=>r[kind].number)).size!==6)return out;
- const partial=miku?mikuniPartialRows200(race,card,ranking):[];
+ const partial=miku?scopedBoatConflictRows203(race,card,ranking):[];
  if(!partial.length&&!rows.every(r=>eligibleMotorPrior170(race,r,ranking)))return out;
  const one=(sel,expected)=>{const el=doc.querySelectorAll(sel);return el.length===1&&compact(el[0].textContent)===expected;};
  const title='ボートレース'+(miku?'三国':'尼崎')+'OfficialSite-'+(boat?'ボートデータ':'モーターデータ詳細');
@@ -2723,7 +2724,8 @@ const ashiyaStatsScope202=(race,card)=>race.venue==='21'&&card?.race_id===race.r
 function ashiyaMotorStats202(doc,race,card,ranking){
  const out=new Map(),q=ashiyaBridge174,rs=card.entrants;
  if(!ashiyaStatsScope202(race,card)||rs.length!==6||new Set(rs.map(e=>e.motor.number)).size!==6||
-  !rs.every(e=>Number.isInteger(e.motor.number)&&e.motor.number>0&&eligibleMotorPrior170(race,e,ranking))||
+  !rs.every(e=>Number.isInteger(e.motor.number)&&e.motor.number>0)||
+  (!rs.every(e=>eligibleMotorPrior170(race,e,ranking))&&!scopedBoatConflictRows203(race,card,ranking).length)||
   karatsuTitle(doc)!==ashiyaIndexTitle||q.prior>jst(new Date()).slice(0,10))return out;
  const exact=(selector,text)=>{const m=doc.querySelectorAll(selector);return m.length===1&&compact(m[0].textContent)===text;};
  if(!exact('h2.par-title02','2026年11月25日終了時点')||!exact('p.use-time','※現モーターの使用開始:2026年04月16日'))return out;
@@ -2809,7 +2811,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
  }));
  const wakaBoat=!refreshReview&&card.entrants.length===6&&card.entrants.every(r=>eligibleMotorPrior170(race,r,ranking))
   ?wakaBoatByCard194.get(card):null;
- const shimo=!refreshReview&&scopedEquipmentStats197(race,card)&&card.entrants.length===6&&(card.entrants.every(r=>eligibleMotorPrior170(race,r,ranking))||mikuniPartialRows200(race,card,ranking).length===1)
+ const shimo=!refreshReview&&scopedEquipmentStats197(race,card)&&card.entrants.length===6&&(card.entrants.every(r=>eligibleMotorPrior170(race,r,ranking))||scopedBoatConflictRows203(race,card,ranking).length===1)
   ?shimoStatsByCard195.get(card):null;
  const deadline=card.deadline_jst,after=!!deadline&&clock>=new Date(deadline);
  return {schema:'boat-motor-audit/1.0',app_version:VER,data_type:'research',handling:'reference_only',race_id:race.race_id,
@@ -2827,13 +2829,13 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
    ...(wakaBoat?.has(row.frame)?{boat:{...row.boat,...wakaBoat.get(row.frame)}}:{}),
    ...(shimo?.motor?.has(row.frame)?{motor:{...row.motor,...shimo.motor.get(row.frame)}}:{}),
    ...(shimo?.boat?.has(row.frame)?{boat:{...row.boat,...shimo.boat.get(row.frame)}}:
-    !refreshReview&&mikuniPartialRows200(race,card,ranking).includes(row)?{boat:{...row.boat,missing_reason:drawAssignmentFor(race,row,ranking).missing_reason}}:{}),
+    !refreshReview&&scopedBoatConflictRows203(race,card,ranking).includes(row)?{boat:{...row.boat,missing_reason:drawAssignmentFor(race,row,ranking).missing_reason}}:{}),
    ...(!refreshReview&&candidates166.has(row.frame)&&!histories.has(row.frame)&&eligibleMotorPrior170(race,row,ranking)&&candidates166.get(row.frame).race_id===race.race_id&&candidates166.get(row.frame).registration_number===row.registration_number&&candidates166.get(row.frame).motor_number===row.motor.number&&candidates166.get(row.frame).boat_number===row.boat.number?{[candidates166.get(row.frame).retrospective_only?'retrospective_motor_history_candidates':'prior_motor_history_candidates']:{handling:'reference_only',...candidates166.get(row.frame)}}:{}),...(lot?.use_start_jst?{equipment_identity:{
     motor:row.motor.number?{venue_code:race.venue,number:row.motor.number,use_start_jst:lot.use_start_jst}:null,
     boat:row.boat.number?{venue_code:race.venue,number:row.boat.number,use_start_jst:lot.use_start_jst}:null
   }}:{}),racecard_source_url:race.racecard_url,exhibition:exhibition?{...exhibition.data.get(row.frame),source_url:race.exhibition_url}:exhibitionBlank(),
    precheck:ranking?.data.get(row.frame)??null,equipment_draw_assignment:drawAssignmentFor(race,row,ranking),recent_motor_meetings:(histories.get(row.frame)?.meetings??[]).map(m=>({...m,...officialMotorFinishMarks(m,race.venue)})),recent_runs:[...kRunsForExport(race,histories.get(row.frame),runEvidence.get(row.frame),activeKLot),...groupedVerifiedRuns(race,row,histories.get(row.frame))].sort((a,b)=>b.race_date_jst.localeCompare(a.race_date_jst)||b.race_number-a.race_number),maintenance_history:[],rider_comments:[],
-   performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,precheck:ranking?ranking.data.get(row.frame)?.missing_reason:'公式の前検タイム表は未取得。',recent_motor_history:!refreshReview&&!histories.has(row.frame)&&mikuniPartialRows200(race,card,ranking).includes(row)?
+   performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,precheck:ranking?ranking.data.get(row.frame)?.missing_reason:'公式の前検タイム表は未取得。',recent_motor_history:!refreshReview&&!histories.has(row.frame)&&scopedBoatConflictRows203(race,card,ranking).includes(row)?
     drawAssignmentFor(race,row,ranking).missing_reason+' 番号の不一致が解消するまで履歴は保留。':
     race.venue==='20'&&!refreshReview&&!histories.has(row.frame)&&
    eligibleMotorPrior170(race,row,ranking)&&candidates166.get(row.frame)?.race_id===race.race_id&&
@@ -3156,7 +3158,7 @@ async function autoMotorHistory177(race,signal,sameRequest){
    const raw=await read('draw','day',race.hd);
    if(!valid())return;
    const next=parseRanking(readMarkup(raw),race,active);
-   if(!drawOK(next)&&!mikuniPartialRows200(race,active,next).length)
+   if(!drawOK(next)&&!scopedBoatConflictRows203(race,active,next).length)
     problem('公式前検表の機材番号が6艇分一致しません。履歴は自動追加しません。');
    if(!ranking){
     next.evidence.method='official_relay';next.evidence.retrieved_at_jst=jst(new Date());
@@ -3166,7 +3168,7 @@ async function autoMotorHistory177(race,signal,sameRequest){
    }
   }
   const used=ranking;
-  const partial200=mikuniPartialRows200(race,active,used);
+  const partial200=scopedBoatConflictRows203(race,active,used);
   if(!drawOK(used)&&!partial200.length)
    problem('前検表の機材番号が6艇分一致しません。');
   let karatsuRaw197;
@@ -3198,12 +3200,12 @@ async function autoMotorHistory177(race,signal,sameRequest){
   }
   const historyRows201=needs.filter(e=>!partial200.includes(e));
   const mikuniHistoryStatus201=()=>{
-   if(!partial200.length)return '';
+   if(race.venue!=='10'||!partial200.length)return '';
    const e=partial200[0],d=drawAssignmentFor(race,e,used),counts=shimoStatsByCard195.get(active);
    return ' 公式集計：モーター '+(counts?.motor?.size??0)+'/6艇・ボート '+(counts?.boat?.size??0)+'/6艇。'+
      d.missing_reason+e.frame+'号艇の履歴は自動追加しません。締切前の掲載は未確認。';
   };
-  if(partial200.length&&!historyRows201.length){
+  if(race.venue==='10'&&partial200.length&&!historyRows201.length){
    setStatus('historyStatus','履歴の参考候補：'+rows.filter(e=>priorCandidates166.has(e.frame)).length+'/6艇。'+mikuniHistoryStatus201(),true);
    return;
   }
@@ -3277,7 +3279,8 @@ async function autoMotorHistory177(race,signal,sameRequest){
    await importHistory(sources,false,false,true);
    if(valid()&&ashiyaStats202){
     const count=shimoStatsByCard195.get(active)?.motor?.size??0;
-    setStatus('historyStatus',$('historyStatus').textContent+' 芦屋の公式モーター集計 '+count+'/6艇。ボート集計・締切前の掲載は未確認。',count!==6||priorCandidates166.size!==6);
+    const held=partial200.map(e=>drawAssignmentFor(race,e,used).missing_reason+e.frame+'号艇の履歴は保留。').join(' ');
+    setStatus('historyStatus',$('historyStatus').textContent+' 芦屋の公式モーター集計 '+count+'/6艇。ボート集計・締切前の掲載は未確認。'+(held?' '+held:''),count!==6||priorCandidates166.size!==6);
    }
    return;
   }
