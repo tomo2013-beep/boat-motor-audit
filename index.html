@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.115</title>
+<title>競艇・モーター調査 v1.0.116</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.115</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.116</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.115';
+const VER='1.0.116';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -3137,7 +3137,29 @@ function gamaEquipmentStats217(doc,race,c,ranking,kind){
  }
  return out;
 }
-const scopedEquipmentStats197=(race,card)=>gamaStatsScope217(race,card)||biwaStatsScope207(race,card)||tamagawaStatsScope204(race,card)||ashiyaStatsScope202(race,card)||shimoStatsScope195(race,card)||karatsuStatsScope197(race,card)||amagasakiStatsScope198(race,card)||mikuniStatsScope199(race,card);
+// Official 12/9 front-inspection PDF tables, extracted at build time; confined to this meeting.
+const miyaTables218={"motor":{"rows":{"11":["2026-10-20","2026-12-07",47,12,6,7,38.3,1],"12":["2026-10-20","2026-12-07",31,2,1,3,9.68,1],"13":["2026-10-20","2026-12-07",49,13,7,8,40.82,1],"14":["2026-10-20","2026-12-07",47,9,7,13,34.04,1],"15":["2026-10-20","2026-12-07",46,11,6,6,36.96,1],"16":["2026-10-20","2026-12-07",44,2,10,2,27.27,1],"17":["2026-10-20","2026-12-07",43,5,15,9,46.51,1],"18":["2026-10-20","2026-12-07",38,10,5,5,39.47,1],"19":["2026-10-20","2026-12-07",43,4,6,3,23.26,1],"20":["2026-10-20","2026-12-07",45,3,3,7,13.33,1],"21":["2026-10-20","2026-12-07",49,12,10,10,44.9,1],"22":["2026-10-20","2026-12-07",46,3,10,7,28.26,1],"23":["2026-10-20","2026-12-07",49,8,11,7,38.78,1],"24":["2026-10-20","2026-12-07",49,18,13,4,63.27,1],"25":["2026-10-20","2026-12-07",50,11,12,10,46.0,1],"26":["2026-10-20","2026-12-07",47,6,7,14,27.66,1],"27":["2026-10-20","2026-12-07",49,11,9,11,40.82,1],"28":["2026-10-20","2026-12-07",48,13,5,8,37.5,1],"29":["2026-10-20","2026-12-07",48,7,8,9,31.25,1],"30":["2026-10-20","2026-12-07",44,6,11,14,38.64,1],"31":["2026-10-20","2026-12-07",47,7,10,8,36.17,1],"32":["2026-10-20","2026-12-07",45,11,5,1,35.56,1],"33":["2026-10-20","2026-12-07",49,11,10,8,42.86,1],"34":["2026-10-20","2026-12-07",47,8,7,9,31.91,1],"35":["2026-10-20","2026-11-29",31,6,7,1,41.94,1],"36":["2026-10-20","2026-11-29",37,3,5,9,21.62,1],"37":["2026-10-20","2026-11-29",38,6,10,11,42.11,1],"38":["2026-10-20","2026-11-29",34,2,3,2,14.71,1],"39":["2026-10-20","2026-12-07",38,10,3,6,34.21,1],"50":["2026-10-20","2026-11-29",37,2,3,6,13.51,1],"51":["2026-10-20","2026-12-07",39,9,5,14,35.9,1],"52":["2026-10-20","2026-11-29",35,7,11,2,51.43,1],"53":["2026-11-01","2026-12-07",29,4,1,4,17.24,1],"54":["2026-10-20","2026-12-07",33,5,5,7,30.3,1],"55":["2026-10-20","2026-11-29",36,11,7,8,50.0,1],"56":["2026-10-20","2026-11-29",31,3,8,4,35.48,1],"57":["2026-10-20","2026-11-29",34,8,5,4,38.24,1],"58":["2026-10-20","2026-12-07",37,8,11,5,51.35,1],"59":["2026-10-20","2026-11-29",33,6,7,7,39.39,1],"60":["2026-10-20","2026-11-29",35,2,7,3,25.71,1],"61":["2026-10-20","2026-11-29",35,4,6,6,28.57,1],"62":["2026-10-20","2026-12-07",33,2,7,5,27.27,1],"63":["2026-10-20","2026-11-29",38,9,7,9,42.11,1],"64":["2026-10-20","2026-12-07",37,9,6,7,40.54,1],"65":["2026-10-20","2026-12-07",41,4,4,3,19.51,1],"66":["2026-10-20","2026-12-07",41,3,4,5,17.07,2],"67":["2026-10-20","2026-12-07",39,3,9,6,30.77,2],"68":["2026-11-01","2026-12-07",29,2,2,5,13.79,2],"69":["2026-11-01","2026-12-07",36,5,3,6,22.22,2],"70":["2026-11-01","2026-12-07",32,5,6,6,34.38,2],"71":["2026-11-01","2026-12-07",39,6,7,8,33.33,2],"72":["2026-11-01","2026-12-07",30,3,4,4,23.33,2],"73":["2026-11-01","2026-12-07",32,1,2,10,9.38,2],"74":["2026-11-01","2026-12-07",33,7,6,6,39.39,2],"75":["2026-11-01","2026-12-07",36,4,7,10,30.56,2],"76":["2026-11-01","2026-12-07",36,8,6,4,38.89,2],"77":["2026-11-01","2026-12-07",34,8,5,4,38.24,2],"78":["2026-11-01","2026-12-07",38,10,6,5,42.11,2],"79":["2026-11-01","2026-12-07",30,6,4,6,33.33,2],"80":["2026-11-01","2026-12-07",32,2,3,5,15.63,2]},"sha":"6a2cd2d3085ae9ee05c7227cf740bd5f4159d06907e9a1585a97881d7b7b32d4"},"boat":{"rows":{"11":["2026-10-20","2026-11-29",44,9,9,8,40.91,1],"12":["2026-10-20","2026-12-07",50,1,5,9,12.0,1],"13":["2026-10-20","2026-12-07",32,4,3,5,21.88,1],"14":["2026-10-20","2026-12-07",43,7,9,8,37.21,1],"15":["2026-11-01","2026-12-07",37,1,6,8,18.92,1],"16":["2026-10-20","2026-12-07",45,1,4,5,11.11,1],"17":["2026-10-20","2026-12-07",43,7,7,3,32.56,1],"18":["2026-10-20","2026-12-07",40,8,7,3,37.5,1],"19":["2026-10-20","2026-12-07",25,4,3,4,28.0,1],"20":["2026-10-20","2026-12-07",38,10,11,5,55.26,1],"21":["2026-10-20","2026-12-07",33,9,6,4,45.45,1],"22":["2026-10-20","2026-11-29",34,6,7,10,38.24,1],"23":["2026-10-20","2026-12-07",38,6,5,8,28.95,1],"24":["2026-10-20","2026-12-07",39,9,6,10,38.46,1],"25":["2026-10-20","2026-11-29",38,13,6,5,50.0,1],"26":["2026-10-20","2026-12-07",39,3,5,9,20.51,1],"27":["2026-10-20","2026-12-07",47,9,10,10,40.43,1],"28":["2026-10-20","2026-11-29",30,7,5,7,40.0,1],"29":["2026-10-20","2026-11-29",41,10,7,4,41.46,1],"30":["2026-10-20","2026-12-07",44,13,10,6,52.27,1],"31":["2026-10-20","2026-11-29",29,12,1,4,44.83,1],"32":["2026-10-20","2026-12-07",45,10,8,15,40.0,1],"33":["2026-10-20","2026-12-07",47,4,10,8,29.79,1],"34":["2026-10-20","2026-12-07",35,6,6,8,34.29,1],"35":["2026-10-20","2026-12-07",47,10,5,9,31.91,1],"36":["2026-10-20","2026-12-07",47,6,6,3,25.53,1],"37":["2026-10-20","2026-12-07",46,6,9,9,32.61,1],"38":["2026-10-20","2026-12-07",45,7,5,12,26.67,1],"39":["2026-10-20","2026-12-07",23,2,3,3,21.74,1],"50":["2026-10-20","2026-12-07",43,5,4,6,20.93,1],"51":["2026-10-20","2026-12-07",44,2,14,8,36.36,1],"52":["2026-10-20","2026-12-07",42,11,8,7,45.24,1],"53":["2026-10-20","2026-12-07",49,17,2,6,38.78,1],"54":["2026-10-20","2026-12-07",38,10,4,7,36.84,1],"55":["2026-10-20","2026-12-07",37,3,8,5,29.73,1],"56":["2026-10-20","2026-11-29",37,3,1,9,10.81,1],"57":["2026-10-20","2026-12-07",38,7,9,6,42.11,1],"58":["2026-10-20","2026-11-29",43,3,4,3,16.28,1],"59":["2026-10-20","2026-12-07",47,9,7,12,34.04,1],"60":["2026-10-20","2026-11-29",39,5,4,3,23.08,1],"61":["2026-10-20","2026-12-07",35,5,5,2,28.57,1],"62":["2026-10-20","2026-12-07",42,13,11,7,57.14,1],"63":["2026-10-20","2026-12-07",49,8,10,10,36.73,1],"64":["2026-10-20","2026-12-07",51,9,8,10,33.33,1],"65":["2026-10-20","2026-12-07",51,6,13,8,37.25,1],"66":["2026-10-20","2026-12-07",39,4,5,1,23.08,2],"67":["2026-10-20","2026-12-07",34,5,4,9,26.47,2],"68":["2026-11-01","2026-12-07",38,1,4,7,13.16,2],"69":["2026-11-01","2026-12-07",35,6,10,6,45.71,2],"70":["2026-11-01","2026-12-07",35,5,12,0,48.57,2],"71":["2026-11-01","2026-12-07",35,7,9,7,45.71,2],"72":["2026-11-01","2026-11-29",37,11,9,6,54.05,2],"73":["2026-11-01","2026-11-29",26,1,7,6,30.77,2],"74":["2026-11-01","2026-12-07",42,2,4,8,14.29,2],"75":["2026-11-01","2026-12-07",39,8,9,9,43.59,2],"76":["2026-11-01","2026-12-07",38,9,10,6,50.0,2],"77":["2026-11-01","2026-11-22",21,3,2,3,23.81,2],"78":["2026-11-01","2026-12-07",36,3,5,5,22.22,2],"79":["2026-11-01","2026-12-07",26,4,4,3,30.77,2],"80":["2026-11-01","2026-12-07",48,11,6,9,35.42,2]},"sha":"a675f465f2061a8334a5f374ab393fee944e112794a9a4fd2eeeb99a8fa0b78e"}};
+const miyaStatsScope218=(race,c)=>race.venue==='17'&&c?.race_id===race.race_id&&c.meeting_context166?.start==='2026-12-10'&&race.date==='2026-12-11';
+function miyaStats218(race,c,draw,kind){
+ const doc=miyaTables218[kind],out=new Map();
+ if(!doc||!miyaStatsScope218(race,c)||c.entrants.length!==6||
+   new Set(c.entrants.map(e=>e[kind].number)).size!==6)return out;
+ for(const e of c.entrants){
+  const d=drawAssignmentFor(race,e,draw),v=doc.rows[e[kind].number];
+  if(!v||d.status!=='matched_reference')continue;
+  const [start,end,n,a,b,z,rate,page]=v,pct=k=>Math.floor((20000*k+n)/(2*n))/100;
+  if(pct(a+b)!==rate||rate!==e[kind].two_place_rate_pct||pct(a+b+z)!==e[kind].three_place_rate_pct)continue;
+  out.set(e.frame,{sample_count:n,period_start_jst:start,period_end_jst:end,missing_reason:null,
+   statistics_evidence:{source_url:'https://www.boatrace-miyajima.com/shussou/pdf_file/20261209_'+kind+'_seiseki.pdf#page='+page,
+    source_sha256:doc.sha,source_as_of_date_jst:'2026-12-08',source_edition_date_jst:'2026-12-09',
+    matched_racecard_source_url:race.racecard_url,draw_assignment_source_url:d.source_url,
+    first_places:a,second_places:b,third_places:z,period_start_basis:'official_individual_equipment_period',
+    sample_basis:'official_starts_excluding_non_racer_responsibility_incidents',
+    handling:'reference_only',publication_before_deadline_verified:false}});
+ }
+ return out;
+}
+const scopedEquipmentStats197=(race,card)=>miyaStatsScope218(race,card)||gamaStatsScope217(race,card)||biwaStatsScope207(race,card)||tamagawaStatsScope204(race,card)||ashiyaStatsScope202(race,card)||shimoStatsScope195(race,card)||karatsuStatsScope197(race,card)||amagasakiStatsScope198(race,card)||mikuniStatsScope199(race,card);
 function karatsuEquipmentStats197(doc,race,card,ranking,kind){
  const out=new Map(),rows=card.entrants,boat=kind==='boat',label=boat?'ボート':'モーター';
  if(!['boat','motor'].includes(kind)||!karatsuStatsScope197(race,card)||rows.length!==6||
@@ -3568,7 +3590,7 @@ async function autoMotorHistory177(race,signal,sameRequest){
   return;
  }
  try{
-  if(toda186&&race.race_id!==todaPrior175.raceId||koji186&&race.race_id!==kojimaPrior175.raceId||heiwa187&&race.race_id!==heiwaPrior175.raceId||miya187&&race.race_id!=='20261206-17-01')problem('このレースは履歴の自動取得対象外です。従来どおり資料を手動で取り込めます。');
+  if(toda186&&race.race_id!==todaPrior175.raceId||koji186&&race.race_id!==kojimaPrior175.raceId||heiwa187&&race.race_id!==heiwaPrior175.raceId||miya187&&race.race_id!=='20261206-17-01'&&!miyaStatsScope218(race,active))problem('このレースは履歴の自動取得対象外です。従来どおり資料を手動で取り込めます。');
   if(race.venue==='20'&&(race.date!==waka191.target||active.meeting_context166?.start!==waka191.target))problem('若松のこのレースは今回の自動取得の対象外です。');
   if(ashi185&&!ashiyaStatsScope202(race,active))problem('芦屋のこの開催は自動取得の対象外です。');
   if(gama184&&!gamaCandidateApplicable175(race))problem('蒲郡のこの開催は自動取得の対象外です。');
@@ -3589,6 +3611,12 @@ async function autoMotorHistory177(race,signal,sameRequest){
   const used=ranking;
   const partial200=scopedBoatConflictRows203(race,active,used);
   const tamaHeld205=tamagawaBoatConflict205(race,active,used);
+  if(miyaStatsScope218(race,active)){
+   const m=miyaStats218(race,active,used,'motor'),b=miyaStats218(race,active,used,'boat');
+   if(m.size||b.size)shimoStatsByCard195.set(active,{motor:m,boat:b});
+   setStatus('historyStatus','宮島の公式集計（参考）：モーター '+m.size+'/6艇・ボート '+b.size+'/6艇。直近3節の自動取得と締切前掲載は未確認。',m.size!==6||b.size!==6);
+   render();return;
+  }
   if(!drawOK(used)&&!partial200.length&&!tamaHeld205.length)
    problem('前検表の機材番号が6艇分一致しません。');
   let karatsuRaw197,biwaRaw208,gamaRaw217;
