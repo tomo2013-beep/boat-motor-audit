@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.109</title>
+<title>競艇・モーター調査 v1.0.110</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.109</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.110</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.109';
+const VER='1.0.110';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -2501,6 +2501,42 @@ function tsuOpeningLot210(race,card,ranking,clock){
   draw_assignment_checked_boats:checked.length,draw_assignment_source_url:scoped?ranking.evidence.source_url:null,
   draw_assignment_handling:'reference_only',draw_assignment_publication_before_deadline_verified:false};
 }
+// This is an independent official in-meeting snapshot, not the denominator of the racecard's frozen rates.
+const tsuMotorSnapshotSource211='https://www.boatrace-tsu.com/modules/datafile/?dtl=1&kind=1&page=index_motordata&select=';
+const tsuMotorSnapshotByCard211=new WeakMap();
+function tsuMotorScope211(race,c){return race.date>tsuOpening210.start&&isTsuOpening210(race,c);}
+function tsuMotorSnapshot211(doc,race,c,ranking,clock=new Date()){
+ const out=new Map(),q=tsuOpening210;
+ if(!tsuMotorScope211(race,c)||!tsuOpeningLot210(race,c,ranking,clock)?.assignments_crosschecked_with_draw)return out;
+ if(karatsuTitle(doc)!=='ボートレース津オフィシャルサイト|モーターデータ詳細')return out;
+ const prev=new Date(Date.parse(race.date+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+ const [y,m,d]=prev.split('-'),elapsed=(Date.parse(race.date)-Date.parse(q.start))/86400000;
+ const editions=[...doc.querySelectorAll('.info-panel h2')].map(x=>compact(x.textContent)).filter(x=>x.endsWith('終了時点'));
+ const lots=[...doc.querySelectorAll('.use-time')].map(x=>compact(x.textContent)).filter(x=>x.startsWith('※現モーターの使用開始'));
+ if(editions.length!==1||editions[0]!==y+'年'+m+'月'+d+'日終了時点'||lots.length!==1||lots[0]!=='※現モーターの使用開始:2026年12月10日')return out;
+ const allowed=[...doc.querySelectorAll('table.par-table01')].filter(t=>Array.from(t.tHead?.rows[0]?.cells??[],x=>compact(x.textContent)).slice(0,7).join('|')==='モーター番号|2連率|勝率|1着|2着|3着|出走回数');
+ if(allowed.length!==1)return out;
+ const by=new Map(),dups=new Set(),int=x=>/^\d{1,4}$/.test(x??'')?Number(x):NaN;
+ for(const tr of [...allowed[0].tBodies].flatMap(t=>[...t.rows])){
+  const cells=[...tr.cells].map(x=>compact(x.textContent)),n=int(cells[0]);
+  if(!c.entrants.some(e=>e.motor.number===n))continue;
+  if(by.has(n))dups.add(n);
+  by.set(n,cells);
+ }
+ for(const r of c.entrants){
+  const n=r.motor.number,x=by.get(n);if(!x||dups.has(n)||!/^\d{1,3}\.\d{2}$/.test(x[1]??''))continue;
+  const [first,second,third,starts]=x.slice(3,7).map(int);
+  if(!starts||starts>2*elapsed||![first,second,third,starts].every(Number.isInteger)||first+second+third>starts)continue;
+  const pct=y=>Math.round(10000*y/starts)/100,two=pct(first+second);
+  if(Number(x[1])!==two)continue;
+  out.set(r.frame,{motor_number:n,starts,first_places:first,second_places:second,third_places:third,
+   two_place_rate_pct:two,three_place_rate_calculated_pct:pct(first+second+third),
+   period_start_jst:q.start,period_end_jst:prev,source_url:tsuMotorSnapshotSource211,
+   retrieved_at_jst:jst(clock),scope:'current_meeting_through_previous_day',handling:'reference_only',
+   racecard_denominator_match_verified:false,publication_before_deadline_verified:false});
+ }
+ return out;
+}
 function noPriorLot210(lot){
  return ['none_before_official_opening_day','none_before_official_opening_meeting'].includes(lot?.prior_meeting_state);
 }
@@ -2964,6 +3000,8 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
  const lot=kojimaLot(race,card,ranking)??tsuOpeningLot210(race,card,ranking,clock);
  histories=new Map(card.entrants.flatMap(e=>{const h=matchingHistory(race,lot,e,histories.get(e.frame));return h?[[e.frame,h]]:[];}));
  const activeKLot=selectTokuyamaLot(race,extraLot);
+ const tsuSnapshot=!refreshReview&&tsuMotorScope211(race,card)&&lot?.assignments_crosschecked_with_draw
+  ?tsuMotorSnapshotByCard211.get(card):null;
  const wakaStatistics=new Map(card.entrants.flatMap(r=>{
   const v=wakaStatistics193(race,r,ranking,candidates166.get(r.frame),refreshReview);
   return v?[[r.frame,v]]:[];
@@ -2984,6 +3022,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
    candidate_days_do_not_prove_scheduled_runs:true,records:buildKCoverage(race,histories,runEvidence,kDayChecks,activeKLot)}}:{}),
   sources:[card.evidence,...(exhibition?[exhibition.evidence]:[]),...[...histories.values()].map(h=>h.evidence),ranking?.evidence].filter(Boolean),
   racers:card.entrants.map(row=>({...row,
+   ...(tsuSnapshot?.get(row.frame)?.motor_number===row.motor.number?{motor_current_meeting_statistics_reference:tsuSnapshot.get(row.frame)}:{}),
    ...(wakaStatistics.has(row.frame)?{motor:{...row.motor,...wakaStatistics.get(row.frame)}}:{}),
    ...(wakaBoat?.has(row.frame)?{boat:{...row.boat,...wakaBoat.get(row.frame)}}:{}),
    ...(shimo?.motor?.has(row.frame)?{motor:{...row.motor,...shimo.motor.get(row.frame)}}:{}),
@@ -3303,6 +3342,21 @@ async function autoMotorHistory177(race,signal,sameRequest){
     if(!ranking)ranking=next;
    }
    if(valid())reportOpening();
+   if(tsuMotorScope211(race,active)&&valid()&&tsuOpeningLot210(race,active,ranking,new Date())?.assignments_crosschecked_with_draw){
+    const used=ranking;
+    try{
+     const raw=await read('motor_stats');
+     if(!valid()||ranking!==used)return;
+     const data=tsuMotorSnapshot211(readMarkup(raw),race,active,used);
+     if(data.size)tsuMotorSnapshotByCard211.set(active,data);
+    }catch{}
+    if(valid()&&ranking===used){
+     const count=tsuMotorSnapshotByCard211.get(active)?.size??0;
+     setStatus('historyStatus','津の新モーター・新ボート初節：前節履歴なし。'+
+      (count?'モーターの今節集計 '+count+'/6艇（別集計・参考）。':'モーターの今節集計は未確認。')+'締切前の掲載は未確認。',count!==6);
+     render();
+    }
+   }
   }catch(e){
    if(!valid())return;
    setStatus('rankingStatus','公式前検表を自動取得・照合できませんでした。'+e.message,true);
@@ -3993,6 +4047,10 @@ function render(){
    line('p',label+' '+fmt(x.number)+' ／ 2連率 '+fmt(x.two_place_rate_pct,'%')+' ／ 3連率 '+fmt(x.three_place_rate_pct,'%')+(x.reported_change_indicator?' ／ 変更表示':''));
    if(x.status!=='reference_only')line('small',x.missing_reason);
    if(x.statistics_evidence)line('small','公式集計期間：'+x.period_start_jst+'〜'+x.period_end_jst+' ／ 出走回数 '+x.sample_count+'走（参考）'+(x.statistics_evidence.period_start_basis==='official_current_lot_scope_not_individual_first_run'?' ／ 開始日は現行機材の使用開始日':''));
+  }
+  if(row.motor_current_meeting_statistics_reference){
+   const s=row.motor_current_meeting_statistics_reference;
+   line('small','公式のモーター今節集計（出走表とは別・参考）：'+s.period_start_jst+'〜'+s.period_end_jst+' ／ '+s.starts+'走');
   }
   if(data.equipment_lot_reference){
    const lot=data.equipment_lot_reference;
