@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.122</title>
+<title>競艇・モーター調査 v1.0.123</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.122</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.123</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.122';
+const VER='1.0.123';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -3414,13 +3414,28 @@ const $=id=>document.getElementById(id);
 const priorCandidates166=new Map();
 let narutoLot167=null;
 const limit=5*1024*1024;
-let card=null,before=null,ranking=null,tokuyamaLot=null,cardRefreshReview=null,reviewedCardCandidate=null,token=0,pendingRequest=null;
+let card=null,before=null,ranking=null,tokuyamaLot=null,cardRefreshReview=null,reviewedCardCandidate=null;
 const histories=new Map(), kMotorRuns=new Map(), kMotorDayChecks=new Map(), kDraftOriginals=new Map(), kRecoveryDays=new Map(), kRepairOriginals=new Map();
 let kRecoveryGeneration=0,kRecoveryIdentity=null;
 const relay={racelist:'https://boat-surface-relay.yuuki20130216.workers.dev/',beforeinfo:'https://boat-weather-relay.yuuki20130216.workers.dev/'};
 function setStatus(id,text,err=false){$(id).textContent=text;$(id).classList.toggle('warning',err);}
 function current(){return raceUrl($('raceUrl').value.trim());}
-function cancel(){++token;pendingRequest?.abort();pendingRequest=null;}
+// Racecard + motor history share one request slot; beforeinfo has its own.
+const requests225={racelist:null,beforeinfo:null};
+function stopRequest225(type){
+ const active=requests225[type];requests225[type]=null;active?.controller?.abort();
+}
+function cancel(){stopRequest225('racelist');stopRequest225('beforeinfo');}
+function beginRequest225(type,race,controller=null){
+ stopRequest225(type);
+ const expectedCard=card;
+ const ticket={controller,current:()=>requests225[type]===ticket&&current()?.race_id===race.race_id&&
+   (type!=='beforeinfo'||card===expectedCard),finish:()=>{
+    if(requests225[type]===ticket)requests225[type]=null;
+   }};
+ requests225[type]=ticket;
+ return ticket;
+}
 function showLinks(){
  const race=current();
  $('officialCard').hidden=!race;
@@ -3548,7 +3563,7 @@ async function get(type){
  const race=current(),status=type==='racelist'?'status':'beforeStatus';
  if(!race){setStatus(status,'公式出走表URLの日付・場・Rを確認してください。',true);return;}
  if(type==='beforeinfo'&&(card?.race_id!==race.race_id||reviewBlocks('beforeStatus',race)))return;
- cancel();const i=token;const ctl=new AbortController();pendingRequest=ctl;
+ const ctl=new AbortController(),request=beginRequest225(type,race,ctl);
  setStatus(status,'公式ページを取得中…');
  const q=new URL(relay[type]);q.searchParams.set('url',type==='racelist'?race.racecard_url:race.exhibition_url);
  let timer=setTimeout(()=>ctl.abort(),15000);
@@ -3556,12 +3571,13 @@ async function get(type){
   const res=await fetch(q,{signal:ctl.signal,credentials:'omit',cache:'no-store'});
   if(!res.ok)problem('中継の応答 HTTP '+res.status);
   const raw=unwrap(await res.text());
-  if(token!==i||current()?.race_id!==race.race_id)return;
+  if(!request.current())return;
+  if(ctl.signal.aborted)throw new DOMException('Timed out','AbortError');
   apply(raw,race,type,'existing_relay');
-  if(type==='racelist'&&autoMotorVenue177[race.venue]){clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),['02','04','16','17','21'].includes(race.venue)?135000:45000);await autoMotorHistory177(race,ctl.signal,()=>token===i);}
+  if(type==='racelist'&&autoMotorVenue177[race.venue]){clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),['02','04','16','17','21'].includes(race.venue)?135000:45000);await autoMotorHistory177(race,ctl.signal,request.current);}
  }catch(err){
-  if(token===i)setStatus(status,(err.name==='AbortError'?'時間内に取得できませんでした。':err.message)+'　「取得できないとき」からHTMLを読み込めます。'+preservedSource(race,type),true);
- }finally{clearTimeout(timer);if(token===i)pendingRequest=null;}
+  if(request.current())setStatus(status,(err.name==='AbortError'?'時間内に取得できませんでした。':err.message)+'　「取得できないとき」からHTMLを読み込めます。'+preservedSource(race,type),true);
+ }finally{clearTimeout(timer);request.finish();}
 }
 const waka191=Object.freeze({start:'2026-11-25',through:'2026-12-05',target:'2026-12-10',
  source:'https://www.wmb.jp/modules/datafile/?page=index_motordata',calendar:'https://www.wmb.jp/modules/raceinfo/',
@@ -4131,7 +4147,7 @@ async function local(type,file,raw){
  const race=current(),status=type==='racelist'?'status':'beforeStatus';
  if(!race){setStatus(status,'先に公式出走表URLを入力してください。',true);return;}
  if(type==='beforeinfo'&&(card?.race_id!==race.race_id||reviewBlocks('beforeStatus',race)))return;
- cancel();const i=token;
+ const request=beginRequest225(type,race);
  try{
   let markup=raw,method='pasted_html';
   if(file&&type==='beforeinfo'){
@@ -4141,9 +4157,10 @@ async function local(type,file,raw){
    if(file.size>limit)problem('HTMLファイルは5 MiBまでです。');
    markup=await file.text();method='local_file';
   }
-  if(token!==i||current()?.race_id!==race.race_id)return;
+  if(!request.current())return;
   apply(markup,race,type,method);
- }catch(e){if(token===i)setStatus(status,e.message+preservedSource(race,type),true);}
+ }catch(e){if(request.current())setStatus(status,e.message+preservedSource(race,type),true);}
+ finally{request.finish();}
 }
 function fmt(value,unit=''){return value===null||value===undefined?'未確認':value+unit;}
 const historyDraftPrefix='motor-audit-history-draft:v1:';
@@ -5026,6 +5043,7 @@ function resetNewCardConsent(){
  setStatus('newCardStatus','');
 }
 function openCardInvestigation(newCard){
+ stopRequest225('beforeinfo');
  card=newCard;before=ranking=tokuyamaLot=cardRefreshReview=reviewedCardCandidate=null;
  histories.clear();priorCandidates166.clear();narutoLot167=null;$('narutoLot167Status').textContent='';kMotorRuns.clear();kMotorDayChecks.clear();kDraftOriginals.clear();clearKRecovery();setStatus('kMotorStatus','');setStatus('kDraftStatus','');showHistoryImportIssues([]);resetNewCardConsent();
  setStatus('beforeStatus','直前情報は未取得');
