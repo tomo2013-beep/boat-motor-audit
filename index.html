@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.125</title>
+<title>競艇・モーター調査 v1.0.126</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.125</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.126</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.125';
+const VER='1.0.126';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -1992,11 +1992,12 @@ const gamaCalendar175=Object.freeze({
 const gamaIndexTitle175='モーター・ボート履歴|BOATRACE蒲郡オフィシャルサイト';
 function gamaCandidateApplicable175(race){return race?.venue==='07'&&race.date>=gamaCandidate175.start&&race.date<=gamaCandidate175.end;}
 function gamaCandidateLink175(n){return gamaHistoryBase+'2026120607'+String(n).padStart(3,'0')+'.htm?type=1';}
-function parseGamaCandidateLot175(doc,race,c,ranking,now){
+function parseGamaCandidateLot175(doc,race,c,ranking,now,partial=false){
  const q=gamaCandidate175;
  if(!gamaCandidateApplicable175(race)||karatsuTitle(doc)!==gamaIndexTitle175||c?.race_id!==race.race_id||c.meeting_context166?.start!==q.start||
   c.entrants.length!==6||new Set(c.entrants.map(e=>e.motor.number)).size!==6||!ranking||
-  !c.entrants.every(e=>drawAssignmentFor(race,e,ranking).status==='matched_reference')||q.through>jst(now).slice(0,10))
+  (!c.entrants.every(e=>drawAssignmentFor(race,e,ranking).status==='matched_reference')&&
+   !(partial&&gamaPartial227(race,c)&&c.entrants.filter(e=>eligibleMotorPrior170(race,e,ranking)).length===5))||q.through>jst(now).slice(0,10))
   problem('蒲郡の開催前候補には対象節の出走表と同日の公式抽選が必要です。');
  const periods=[...doc.querySelectorAll('.cont_history p.syukei')].map(x=>compact(x.textContent));
  const tables=[...doc.querySelectorAll('.cont_history table.ta_rank')];
@@ -3860,8 +3861,37 @@ async function autoMotorHistory177(race,signal,sameRequest){
  }
  if(gamaHeld227.length){
   const got=shimoStatsByCard195.get(active);
-  setStatus('historyStatus','蒲郡：公式モーター集計 '+(got?.motor?.size??0)+'/6艇・ボート集計 '+(got?.boat?.size??0)+
-   '/6艇（参考）。'+gamaHeld227.map(e=>e.frame+'号艇').join('、')+'は前検表と機材番号が不一致のため保留。前節の履歴は自動追加せず、締切前の掲載は未確認。',true);
+  const matched=rows.filter(e=>eligibleMotorPrior170(race,e,used));
+  const held=gamaHeld227.map(e=>e.frame+'号艇').join('、');
+  const prefix='蒲郡：公式モーター集計 '+(got?.motor?.size??0)+'/6艇・ボート集計 '+(got?.boat?.size??0)+'/6艇（参考）。';
+  let historyReport='前節履歴は自動追加していません。';
+  if(gamaHeld227.length===1&&matched.length===5){
+   try{
+    const raw=await (gamaRaw217??read('lot',null,null,'20261206'));
+    if(!valid()||ranking!==used)return;
+    const lot=parseGamaCandidateLot175(readMarkup(raw),race,active,used,new Date(),true);
+    const eligible=matched.filter(e=>!histories.has(e.frame)&&!priorCandidates166.has(e.frame));
+    for(let i=0;i<eligible.length;i+=3){
+     const pending=await Promise.allSettled(eligible.slice(i,i+3).map(async e=>{
+      const n=e.motor.number,entry=lot.rates.get(n);
+      if(entry?.href!==gamaCandidateLink175(n))problem('蒲郡の履歴リンクと機番が一致しません。');
+      const raw=await read('history','motor',String(n).padStart(2,'0'),'20261206');
+      const candidate=parseGamaCandidateDetail175(readMarkup(raw),new URL(entry.href).pathname.split('/').pop(),race,active,used,lot,new Date());
+      if(candidate.frame!==e.frame||candidate.motor_number!==n)problem('蒲郡の公式履歴と対象艇の組み合わせが一致しません。');
+      candidate.evidence.method='official_relay';
+      return candidate;
+     }));
+     if(!valid()||ranking!==used)return;
+     for(const item of pending)if(item.status==='fulfilled'&&!histories.has(item.value.frame)&&!priorCandidates166.has(item.value.frame))priorCandidates166.set(item.value.frame,item.value);
+    }
+    const candidates=matched.map(e=>priorCandidates166.get(e.frame)).filter(Boolean);
+    const remain=matched.filter(e=>!priorCandidates166.has(e.frame)&&!histories.has(e.frame));
+    historyReport='前節の参考候補 '+candidates.length+'/6艇（計'+candidates.reduce((n,c)=>n+c.meetings.length,0)+'節）。'+
+     (remain.length?remain.map(e=>e.frame+'号艇').join('、')+'の公式履歴は未確認。':'');
+   }catch(err){if(!valid()||ranking!==used)return;historyReport='公式履歴の集計版を照合できません。';}
+  }
+  if(!valid()||ranking!==used)return;
+  setStatus('historyStatus',prefix+held+'は前検表と機材番号が不一致のため保留。'+historyReport+'締切前の掲載は未確認。',true);
   render();return;
  }
  if(shimoMissing.length&&!gamaStatsScope217(race,active)){
