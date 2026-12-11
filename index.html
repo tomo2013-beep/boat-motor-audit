@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.131</title>
+<title>競艇・モーター調査 v1.0.139</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.131</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.139</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.131';
+const VER='1.0.139';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -3275,6 +3275,28 @@ function todaMotorStats219(r,c,rank){
  }
  return out;
 }
+const todaBoatTable242={"rows":{"28":["2026-08-06","2026-11-24",75,50.67],"59":["2026-08-12","2026-12-06",73,50.68],"14":["2026-08-06","2026-12-06",70,51.43],"49":["2026-08-06","2026-11-03",22,59.09],"51":["2026-08-06","2026-12-06",83,50.6],"34":["2026-08-06","2026-12-06",80,42.5],"44":["2026-08-06","2026-11-30",77,42.86],"25":["2026-08-06","2026-12-06",86,40.7],"18":["2026-08-06","2026-11-30",81,40.74],"11":["2026-08-06","2026-11-24",76,42.11],"23":["2026-08-06","2026-12-06",83,34.94],"52":["2026-08-06","2026-12-06",88,35.23],"72":["2026-08-12","2026-12-06",88,37.5],"65":["2026-08-12","2026-12-06",78,38.46],"77":["2026-08-12","2026-11-30",79,40.51],"39":["2026-08-06","2026-12-06",83,32.53],"42":["2026-08-06","2026-12-06",77,44.16],"30":["2026-08-06","2026-12-06",83,33.73],"47":["2026-08-06","2026-12-06",84,38.1],"61":["2026-08-12","2026-12-06",84,34.52],"48":["2026-08-06","2026-12-06",86,34.88],"33":["2026-08-06","2026-11-24",80,36.25],"26":["2026-08-06","2026-12-06",84,35.71],"43":["2026-08-06","2026-11-30",81,39.51],"62":["2026-08-12","2026-12-06",82,28.05],"29":["2026-08-06","2026-12-06",77,32.47],"58":["2026-08-12","2026-12-06",86,34.88],"37":["2026-08-06","2026-11-24",80,40.0],"17":["2026-08-06","2026-12-06",85,34.12],"74":["2026-08-12","2026-12-06",79,35.44],"35":["2026-08-06","2026-12-06",86,30.23],"15":["2026-08-06","2026-12-06",69,34.78],"19":["2026-08-06","2026-12-06",83,34.94],"40":["2026-08-06","2026-11-30",79,30.38],"20":["2026-08-06","2026-12-06",81,38.27],"63":["2026-08-12","2026-11-24",75,32.0],"55":["2026-08-06","2026-11-30",62,29.03],"57":["2026-08-12","2026-12-06",74,27.03],"50":["2026-08-06","2026-12-06",78,26.92],"31":["2026-08-06","2026-12-06",86,33.72],"73":["2026-08-12","2026-12-06",79,31.65],"24":["2026-08-06","2026-12-06",75,33.33],"76":["2026-08-12","2026-11-24",75,29.33],"21":["2026-08-06","2026-12-06",76,32.89],"27":["2026-08-06","2026-12-06",72,27.78],"41":["2026-08-06","2026-11-30",73,30.14],"60":["2026-08-12","2026-11-24",68,27.94],"56":["2026-08-06","2026-12-06",74,27.03],"12":["2026-08-06","2026-12-06",73,27.4],"32":["2026-08-06","2026-12-06",84,32.14],"38":["2026-08-06","2026-12-06",81,35.8],"53":["2026-08-06","2026-11-30",57,31.58],"70":["2026-08-12","2026-12-06",82,35.37],"66":["2026-08-12","2026-12-06",72,27.78],"45":["2026-08-06","2026-11-30",79,30.38],"36":["2026-08-06","2026-12-06",73,28.77],"75":["2026-08-12","2026-12-06",77,24.68],"71":["2026-08-12","2026-11-30",71,26.76],"46":["2026-08-06","2026-11-30",75,24.0],"16":["2026-08-06","2026-12-06",81,29.63],"67":["2026-08-12","2026-12-06",73,27.4],"69":["2026-08-12","2026-12-06",74,25.68],"13":["2026-08-06","2026-12-06",65,20.0],"68":["2026-08-12","2026-12-06",76,17.11],"22":["2026-08-06","2026-12-06",80,22.5],"54":["2026-08-06","2026-12-06",75,20.0],"64":["2026-08-12","2026-12-06",78,19.23]},"sha":"63069d610a5bc609aaf72b5eb2f45d611c43e7d771eac577264e62748947ba44"};
+function todaBoatStats242(r,c,rank){
+ const out=new Map();
+ if(!todaStatsScope219(r,c)||c.entrants.length!==6||new Set(c.entrants.map(e=>e.boat.number)).size!==6)return out;
+ for(const e of c.entrants){
+  const v=todaBoatTable242.rows[e.boat.number],a=drawAssignmentFor(r,e,rank);
+  if(!v||a.status!=='matched_reference'||e.boat.reported_change_indicator)continue;
+  const [start,end,n,rate]=v,t=e.boat.three_place_rate_pct;
+  if(rate!==e.boat.two_place_rate_pct||!Number.isFinite(t)||t<rate)continue;
+  // The XML reports two-place rate only; verify numerical compatibility, do not reconstruct finish counts.
+  const compatible=x=>[Math.floor(x*n/100),Math.ceil(x*n/100)].some(k=>k>=0&&k<=n&&Math.floor((20000*k+n)/(2*n))===Math.round(x*100));
+  if(!compatible(rate)||!compatible(t))continue;
+  out.set(e.frame,{sample_count:n,period_start_jst:start,period_end_jst:end,missing_reason:null,
+   statistics_evidence:{source_url:'https://www.boatrace-toda.jp/xml/ranking/boat_ranking_20261206.xml',
+    source_page_url:'https://www.boatrace-toda.jp/data/boat_ranking.html',source_sha256:todaBoatTable242.sha,
+    source_as_of_date_jst:'2026-12-06',matched_racecard_source_url:r.racecard_url,draw_assignment_source_url:a.source_url,
+    source_two_place_rate_pct:rate,rate_crosscheck:'official_two_place_rate_matched_and_three_place_numerically_compatible',
+    period_start_basis:'official_individual_equipment_period',sample_basis:'official_starts',
+    handling:'reference_only',publication_before_deadline_verified:false}});
+ }
+ return out;
+}
 const todaMaintenance223={"meta":{"source_url":"https://www.boatrace-toda.jp/xml/motor_mente.xml","source_page_url":"https://www.boatrace-toda.jp/data/motor_mente.html","source_sha256":"0958d12215e3e6dba8e4f500343c8b2df1f0a212c1b402a6242321fb1bf27ec6","period_start_jst":"2026-08-05","period_end_jst":"2026-12-11"},"rows":{"46":[{"maintenance_date_jst":"2026-08-18","parts":[{"part_code":"30","label":"ピストン","quantity":2},{"part_code":"31","label":"ピストンリング","quantity":4}]}],"49":[{"maintenance_date_jst":"2026-09-09","parts":[{"part_code":"30","label":"ピストン","quantity":2}]}],"27":[{"maintenance_date_jst":"2026-09-16","parts":[{"part_code":"14","label":"電気一式","quantity":1}]}],"38":[{"maintenance_date_jst":"2026-09-24","parts":[{"part_code":"30","label":"ピストン","quantity":2},{"part_code":"31","label":"ピストンリング","quantity":4},{"part_code":"33","label":"シリンダケース","quantity":1},{"part_code":"56","label":"ギヤケース","quantity":1}]}],"47":[{"maintenance_date_jst":"2026-10-07","parts":[{"part_code":"56","label":"ギヤケース","quantity":1}]}],"41":[{"maintenance_date_jst":"2026-10-13","parts":[{"part_code":"56","label":"ギヤケース","quantity":1}]}],"8":[{"maintenance_date_jst":"2026-10-29","parts":[{"part_code":"56","label":"ギヤケース","quantity":1},{"part_code":"58","label":"キャリアボデー","quantity":1}]},{"maintenance_date_jst":"2026-12-07","parts":[{"part_code":"21","label":"キャブレタ","quantity":1},{"part_code":"30","label":"ピストン","quantity":2},{"part_code":"31","label":"ピストンリング","quantity":4},{"part_code":"33","label":"シリンダケース","quantity":1},{"part_code":"56","label":"ギヤケース","quantity":1}]}],"39":[{"maintenance_date_jst":"2026-10-29","parts":[{"part_code":"31","label":"ピストンリング","quantity":4},{"part_code":"56","label":"ギヤケース","quantity":1}]}],"26":[{"maintenance_date_jst":"2026-11-04","parts":[{"part_code":"14","label":"電気一式","quantity":1}]}],"35":[{"maintenance_date_jst":"2026-11-10","parts":[{"part_code":"14","label":"電気一式","quantity":1}]}],"65":[{"maintenance_date_jst":"2026-12-01","parts":[{"part_code":"56","label":"ギヤケース","quantity":1}]}],"15":[{"maintenance_date_jst":"2026-12-07","parts":[{"part_code":"56","label":"ギヤケース","quantity":1}]}]}};
 function todaMaintenanceFor223(r,c,rank,clock=new Date()){
  const out=new Map();
@@ -3855,10 +3877,11 @@ async function autoMotorHistory177(race,signal,sameRequest){
   const tamaHeld205=tamagawaBoatConflict205(race,active,used);
   if(todaStatsScope219(race,active)){
    const m=todaMotorStats219(race,active,used);
-   if(m.size)shimoStatsByCard195.set(active,{motor:m});
+   const boat=todaBoatStats242(race,active,used);
+   if(m.size||boat.size)shimoStatsByCard195.set(active,{motor:m,boat});
    const maint=todaMaintenanceFor223(race,active,used);
    const listed=[...maint.values()].filter(x=>x.records.length).length;
-   setStatus('historyStatus','戸田の公式モーター集計 '+m.size+'/6艇（参考）。中間整備表 '+maint.size+'/6艇照合（記録あり '+listed+'艇）。ボート集計・直近3節・締切前の掲載は未確認。',m.size!==6);
+   setStatus('historyStatus','戸田の公式モーター集計 '+m.size+'/6艇・ボート集計 '+boat.size+'/6艇（参考）。中間整備表 '+maint.size+'/6艇照合（記録あり '+listed+'艇）。直近3節・締切前の掲載は未確認。',m.size!==6||boat.size!==6);
    render();return;
   }
   if(miyaStatsScope218(race,active)){
