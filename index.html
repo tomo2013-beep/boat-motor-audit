@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.144</title>
+<title>競艇・モーター調査 v1.0.145</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.144</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.145</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.144';
+const VER='1.0.145';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -3528,6 +3528,33 @@ function tokuyamaStats247(race,c,draw,clock=new Date()){
  }
  return out;
 }
+const hamanakoOfficial248={"motor":{"sha":"735da88c10cf71d678dce9ac262c0f0814b5af27baddd144d91b3ae644a59410","entries":{"55":[48,31,17,152],"38":[44,32,26,167],"20":[37,34,28,159],"5":[41,29,34,159],"37":[36,37,29,168],"46":[37,31,23,158],"48":[42,25,29,162],"17":[32,32,29,157],"14":[28,36,31,158],"13":[36,30,37,163],"26":[41,27,29,168],"63":[31,26,24,141],"2":[27,30,24,141],"45":[32,32,27,160],"62":[34,22,19,143],"61":[36,24,35,154],"36":[28,28,18,145],"3":[23,32,25,145],"52":[27,27,28,144],"44":[27,31,27,155],"22":[33,20,28,142],"11":[25,28,26,147],"57":[22,28,24,142],"66":[26,25,32,145],"54":[23,29,21,148],"32":[27,24,25,146],"59":[17,32,28,142],"23":[22,28,24,146],"21":[23,20,21,126],"19":[17,37,25,159],"1":[23,32,29,162],"58":[24,22,29,136],"49":[23,29,24,157],"10":[16,31,21,142],"15":[22,21,25,131],"53":[19,29,15,148],"16":[22,22,25,139],"9":[19,25,16,139],"7":[19,27,20,150],"56":[22,19,28,134],"30":[20,21,18,135],"6":[17,23,23,136],"29":[20,26,23,158],"40":[22,17,19,136],"39":[22,14,16,126],"34":[27,16,36,151],"24":[18,19,21,133],"28":[19,15,19,123],"51":[23,13,24,135],"4":[11,25,27,137],"47":[9,24,19,126],"33":[12,22,21,132],"8":[20,12,16,125],"18":[14,19,14,129],"65":[17,15,19,126],"41":[19,14,23,130],"12":[17,13,25,121],"25":[10,15,18,112],"64":[14,10,18,108],"50":[12,10,15,100],"35":[10,13,16,105],"31":[14,12,12,121],"60":[9,12,22,106],"27":[10,9,15,111],"43":[6,11,18,105]},"start":"2026-04-09"},"boat":{"sha":"4e21c3ca430b1161c7ab434ba2f359fb446d3f00fcca70872ed91e4bb9379f9c","entries":{"11":[0,3,7,23],"12":[4,3,7,30],"13":[4,3,5,27],"14":[3,3,4,21],"15":[10,3,6,30],"16":[2,5,3,22],"17":[6,4,3,30],"18":[5,3,3,28],"19":[2,2,3,25],"20":[0,7,5,25],"21":[8,3,1,29],"22":[5,7,5,32],"23":[7,5,4,31],"24":[1,11,6,31],"25":[5,5,4,21],"26":[1,5,5,21],"27":[3,2,6,22],"28":[3,2,10,28],"29":[0,6,5,29],"30":[1,2,1,28],"31":[1,4,3,19],"32":[6,5,4,21],"33":[10,8,3,31],"34":[4,2,5,29],"35":[3,3,6,26],"36":[5,7,5,29],"37":[11,4,3,22],"38":[4,7,4,30],"39":[3,4,2,21],"40":[4,6,4,23],"41":[3,3,6,29],"43":[2,3,3,27],"44":[7,3,2,24],"45":[2,4,6,28],"46":[2,6,5,29],"47":[3,4,5,25],"48":[4,3,1,27],"49":[11,4,1,22],"50":[3,4,4,28],"51":[3,6,4,28],"52":[5,4,10,29],"53":[9,1,6,30],"54":[3,7,2,21],"55":[5,8,3,30],"56":[4,8,9,30],"57":[5,3,5,30],"58":[0,5,7,28],"59":[6,10,1,22],"60":[4,3,4,23],"61":[3,7,4,21],"62":[0,2,6,19],"63":[4,7,6,30],"64":[8,8,7,30],"65":[4,6,2,26],"66":[9,6,10,31],"67":[3,2,2,27],"68":[2,2,3,26],"69":[3,7,0,25],"70":[0,2,4,21],"71":[11,3,7,30],"72":[7,2,5,29],"73":[11,3,5,30],"74":[12,3,3,31],"75":[4,0,4,28],"76":[5,5,4,22]},"start":"2026-10-10"}};
+const hamanakoScope248=(race,c)=>race.venue==='06'&&race.hd==='20261212'&&race.date==='2026-12-12'&&c?.race_id===race.race_id&&c.meeting_context166?.start==='2026-12-12';
+const hamanakoSource248={
+ motor:'https://www.boatrace-hamanako.jp/modules/datafile/?page=index_motordata&select=0',
+ boat:'https://www.boatrace-hamanako.jp/modules/datafile/?kind=1&page=index_boat'};
+function hamanakoStats248(race,c,draw,clock=new Date()){
+ const out={motor:new Map(),boat:new Map()};
+ if(!hamanakoScope248(race,c)||jst(clock).slice(0,10)<race.date||c.entrants.length!==6||
+   ![e=>e.frame,e=>e.registration_number,e=>e.motor.number,e=>e.boat.number].every(fn=>new Set(c.entrants.map(fn)).size===6))return out;
+ for(const e of c.entrants){
+  const assigned=drawAssignmentFor(race,e,draw);
+  if(assigned.status!=='matched_reference')continue;
+  for(const kind of ['motor','boat']){
+   const v=e[kind],s=hamanakoOfficial248[kind],row=s.entries[v.number];
+   if(!row||v.reported_change_indicator)continue;
+   const [first,second,third,starts]=row;
+   const pct=n=>Math.floor((2*n*10000+starts)/(2*starts))/100;
+   if(pct(first+second)!==v.two_place_rate_pct||pct(first+second+third)!==v.three_place_rate_pct)continue;
+   out[kind].set(e.frame,{sample_count:starts,period_start_jst:s.start,period_end_jst:'2026-12-03',missing_reason:null,
+    statistics_evidence:{source_url:hamanakoSource248[kind],source_as_of_date_jst:'2026-12-03',source_sha256:s.sha,
+    method:'preserved_official_edition',matched_racecard_source_url:race.racecard_url,draw_assignment_source_url:assigned.source_url,
+    first_places:first,second_places:second,third_places:third,period_start_basis:'official_current_lot_scope_not_individual_first_run',
+    sample_basis:'official_starts',handling:'reference_only',publication_before_deadline_verified:false}});
+  }
+ }
+ return out;
+}
 function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),ranking=null,refreshReview=null,runEvidence=new Map(),kDayChecks=new Map(),extraLot=null,candidates166=new Map()){
  if(!race||card?.race_id!==race.race_id)return null;
  const lot=kojimaLot(race,card,ranking)??tsuOpeningLot210(race,card,ranking,clock);
@@ -3536,6 +3563,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
  const kojimaRuns=refreshReview?new Map():kojimaScope245(race,card)?kojimaRuns245(race,card,clock,ranking):kojimaRuns220(race,card,clock,ranking);
  const firstDay=refreshReview?new Map():race.venue==='19'?shimoMeetingFor234(race,card,ranking,clock):race.venue==='20'?wakaDayOneFor233(race,card,ranking,clock):ashiyaDayOneFor231(race,card,ranking,clock);
  const tamaMotor=refreshReview?new Map():tamaMotorStats221(race,card,ranking,clock);
+ const hama248=refreshReview?null:hamanakoStats248(race,card,ranking,clock);
  const toku247=refreshReview?null:tokuyamaStats247(race,card,ranking,clock);
  const suminoe=refreshReview?null:suminoeStats226(race,card,ranking,clock);
  const wakaSecond=!refreshReview&&wakaScope222(race,card)?wakaStats222(race,card,ranking,clock):null;
@@ -3579,6 +3607,8 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
    ...(wakaBoat?.has(row.frame)?{boat:{...row.boat,...wakaBoat.get(row.frame)}}:{}),
    ...(shimo?.motor?.has(row.frame)&&(!gamaPartial227(race,card)||drawAssignmentFor(race,row,ranking).status==='matched_reference')?{motor:{...row.motor,...shimo.motor.get(row.frame)}}:{}),
    ...(tamaMotor.has(row.frame)?{motor:{...row.motor,...tamaMotor.get(row.frame)}}:{}),
+   ...(hama248?.motor.has(row.frame)?{motor:{...row.motor,...hama248.motor.get(row.frame)}}:{}),
+   ...(hama248?.boat.has(row.frame)?{boat:{...row.boat,...hama248.boat.get(row.frame)}}:{}),
    ...(toku247?.motor.has(row.frame)?{motor:{...row.motor,...toku247.motor.get(row.frame)}}:{}),
    ...(toku247?.boat.has(row.frame)?{boat:{...row.boat,...toku247.boat.get(row.frame)}}:{}),
    ...(suminoe?.motor.has(row.frame)?{motor:{...row.motor,...suminoe.motor.get(row.frame)}}:{}),
