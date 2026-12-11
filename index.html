@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.127</title>
+<title>競艇・モーター調査 v1.0.129</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.127</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.129</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.127';
+const VER='1.0.129';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -3335,12 +3335,33 @@ function karatsuEquipmentStats197(doc,race,card,ranking,kind){
  return out;
 }
 
+const ashiyaDayOne231={"k_sha256":"5c9005cc18f587ffe2672b2944f528f617e79537eb181907d9e77e195d1c9b03","draw_sha256":"6f64b9810e798f420f55995d4e4752a6b50c8f0aec6803c04b224c61b08fc8a0","records":{"3072":["西田靖",59,114,[5]],"3256":["三角哲男",32,123,[6,12]],"3327":["野長瀬正孝",19,158,[4,10]],"3340":["池田雷太",1,112,[2,9]],"3489":["大場敏",10,151,[2,11]],"3550":["都築正治",14,152,[3,8]],"3713":["伊藤誠二",39,167,[4,12]],"3741":["松尾基成",50,113,[7]],"3746":["岡瀬正人",12,127,[3,10]],"3752":["宇土泰就",48,160,[1,9]],"3805":["高橋英之",21,122,[6,10]],"3910":["松下知幸",56,134,[7]],"3935":["岩津徹郎",8,138,[4,11]],"3945":["橋口真樹",52,161,[3]],"4086":["寺本重宣",3,170,[9]],"4128":["川口貴久",40,139,[7,11]],"4144":["石塚久也",15,164,[5,11]],"4256":["渡辺浩司",44,155,[2,12]],"4330":["奈須啓太",6,145,[5,10]],"4346":["前田健太郎",41,159,[1,6]],"4363":["大野芳顕",16,162,[1,8]],"4413":["水摩敦",55,169,[9]],"4461":["安田吉宏",29,154,[6]],"4496":["内堀学",51,142,[3,12]],"4544":["松田大志郎",54,135,[3,11]],"4618":["乃村康友",46,149,[1,10]],"4633":["森智也",53,165,[9]],"4661":["中島昂章",57,129,[6]],"4705":["吉川勇作",22,126,[1]],"4903":["吉田凌太朗",49,166,[5,12]],"4949":["横田貴満",45,124,[6,11]],"4953":["尾上雅也",27,153,[8,12]],"5010":["宇留田翔平",9,118,[4]],"5011":["高木圭大",58,156,[4,8]],"5074":["大澤誠也",38,125,[1,7]],"5273":["山下拓巳",43,144,[2,8]],"5284":["嘉手苅徹哉",35,120,[7]],"5309":["森雄利",60,157,[2,7]],"5417":["小柳勝希",5,137,[5]],"5419":["櫻井隼",42,117,[4,9]],"5457":["山田陽翔",23,115,[8]],"5491":["益永駿",47,146,[3]],"5496":["山口橙真",18,121,[5]]}};
+function ashiyaDayOneFor231(race,c,ranking,clock){
+ const result=new Map();
+ if(!ashiyaNewScope213(race,c)||race.hd!=='20261211'||race.date!=='2026-12-11'||jst(clock).slice(0,10)<race.date||
+    c.entrants.length!==6||![e=>e.frame,e=>e.registration_number,e=>e.motor.number,e=>e.boat.number].every(fn=>new Set(c.entrants.map(fn)).size===6))return result;
+ for(const e of c.entrants){
+  const r=ashiyaDayOne231.records[e.registration_number];
+  if(!r||r[0]!==compact(e.name)||r[1]!==e.motor.number||r[2]!==e.boat.number||
+   e.motor.reported_change_indicator||e.boat.reported_change_indicator||
+   drawAssignmentFor(race,e,ranking).status!=='matched_reference')continue;
+  const shared={starts:r[3].length,period_start_jst:'2026-12-10',period_end_jst:'2026-12-10',
+   source_url:officialKArchiveURL('2026-12-10'),source_sha256:ashiyaDayOne231.k_sha256,
+   draw_assignment_source_url:rankingUrl(race),draw_snapshot_sha256:ashiyaDayOne231.draw_sha256,
+   matched_racecard_source_url:race.racecard_url,supporting_race_numbers:[...r[3]],scope:'current_meeting_through_previous_day',
+   sample_basis:'count_of_normal_finishes_in_official_results',handling:'reference_only',
+   racecard_denominator_match_verified:false,publication_before_deadline_verified:false};
+  result.set(e.frame,{motor:{...shared,motor_number:r[1]},boat:{...shared,boat_number:r[2]}});
+ }
+ return result;
+}
 function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),ranking=null,refreshReview=null,runEvidence=new Map(),kDayChecks=new Map(),extraLot=null,candidates166=new Map()){
  if(!race||card?.race_id!==race.race_id)return null;
  const lot=kojimaLot(race,card,ranking)??tsuOpeningLot210(race,card,ranking,clock);
  histories=new Map(card.entrants.flatMap(e=>{const h=matchingHistory(race,lot,e,histories.get(e.frame));return h?[[e.frame,h]]:[];}));
  const activeKLot=selectTokuyamaLot(race,extraLot);
  const kojimaRuns=refreshReview?new Map():kojimaRuns220(race,card,clock,ranking);
+ const ashiyaDay=refreshReview?new Map():ashiyaDayOneFor231(race,card,ranking,clock);
  const tamaMotor=refreshReview?new Map():tamaMotorStats221(race,card,ranking,clock);
  const wakaSecond=!refreshReview&&wakaScope222(race,card)?wakaStats222(race,card,ranking,clock):null;
  const todaMaintenance=refreshReview?new Map():todaMaintenanceFor223(race,card,ranking,clock);
@@ -3374,6 +3395,8 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
   racers:card.entrants.map(row=>({...row,
    ...(kojimaRuns.has(row.frame)?{motor_current_meeting_statistics_reference:kojimaRuns.get(row.frame).motor,
     boat_current_meeting_statistics_reference:kojimaRuns.get(row.frame).boat}:{}),
+   ...(ashiyaDay.has(row.frame)?{motor_current_meeting_statistics_reference:ashiyaDay.get(row.frame).motor,
+    boat_current_meeting_statistics_reference:ashiyaDay.get(row.frame).boat}:{}),
    ...(tsuBoat?.get(row.frame)?.boat_number===row.boat.number?{boat_current_meeting_statistics_reference:tsuBoat.get(row.frame)}:{}),
    ...(tsuSnapshot?.get(row.frame)?.motor_number===row.motor.number?{motor_current_meeting_statistics_reference:tsuSnapshot.get(row.frame)}:{}),
    ...(wakaStatistics.has(row.frame)?{motor:{...row.motor,...wakaStatistics.get(row.frame)}}:{}),
@@ -4599,7 +4622,7 @@ function render(){
   }
   if(row.motor_current_meeting_statistics_reference){
    const s=row.motor_current_meeting_statistics_reference;
-   line('small',race.venue==='16'?'公式レース結果から数えたモーター出走回数（出走表とは別・参考）：'+s.period_end_jst+' ／ '+s.starts+'走':
+   line('small',['16','21'].includes(race.venue)?'公式レース結果から数えたモーター出走回数（出走表とは別・参考）：'+s.period_end_jst+' ／ '+s.starts+'走':
     '公式のモーター今節集計（出走表とは別・参考）：'+s.period_start_jst+'〜'+s.period_end_jst+' ／ '+s.starts+'走');
   }
   if(data.equipment_lot_reference){
