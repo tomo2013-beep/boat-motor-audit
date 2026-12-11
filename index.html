@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.112</title>
+<title>競艇・モーター調査 v1.0.113</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.112</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.113</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.112';
+const VER='1.0.113';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -2354,7 +2354,7 @@ function parseOmuraPrior174(doc,index,race,c,now,ranking){
  });
 }
 
-function parseAshiyaHistory(doc,race,c,lot,now=new Date()){
+function ashiyaHistoryRows214(doc,race,c,lot){
  if(!lot||karatsuTitle(doc)!=='ボートレース芦屋OfficialSite-モーター台帳詳細')problem('芦屋の公式モーター台帳詳細HTMLを指定してください。');
  const wrappers=[...doc.querySelectorAll('.motor_histdtl')];
  if(wrappers.length!==1)problem('芦屋の公式モーター台帳詳細を一意に確認できません。');
@@ -2387,11 +2387,89 @@ function parseAshiyaHistory(doc,race,c,lot,now=new Date()){
  }
  all.sort((a,b)=>b.period_end_jst.localeCompare(a.period_end_jst));
  if(all.some((r,i)=>i&&r.period_end_jst>=all[i-1].period_start_jst))problem('芦屋の履歴で開催期間が重複しています。');
- const [entrant]=entrants,match=all.find(r=>r.period_start_jst<=race.date&&race.date<=r.period_end_jst&&r.period_end_jst<=lot.through);
+ return {entrant:entrants[0],n,all};
+}
+function parseAshiyaHistory(doc,race,c,lot,now=new Date()){
+ const {entrant,n,all}=ashiyaHistoryRows214(doc,race,c,lot);
+ const match=all.find(r=>r.period_start_jst<=race.date&&race.date<=r.period_end_jst&&r.period_end_jst<=lot.through);
  if(!match||match.registration_number!==String(entrant.registration_number)||compact(match.racer_name)!==compact(entrant.name))problem('芦屋の対象節と使用選手が出走表に一致しません。');
  const source=motorHistoryUrl(n,'21'),stamp=jst(now);
  const meetings=all.filter(r=>historyPeriodAllowed(match.period_start_jst,r.period_end_jst)).slice(0,3).map((r,i)=>({...r,prior_meeting_order:i+1,handling:'reference_only',source_url:source,source_as_of_date_jst:null,ingested_at_jst:stamp,pre_race_publication_verified:false}));
  return {frame:entrant.frame,motor_number:n,target_start:match.period_start_jst,target_end:match.period_end_jst,meetings,evidence:{id:'ashiya_motor_history_'+n,source_url:source,method:'local_file',history_coverage:'up_to_three_prior_meetings_displayed_in_source',history_completeness_verified:false,source_as_of_date_jst:null,ingested_at_jst:stamp,page_identity:'ashiya_motor_number_and_target_meeting_reg_and_name_matched',motor_lot:{use_started_jst:lot.start,officially_checked_through_jst:lot.through,source_url:ashiyaIndexUrl},independent_content_verification:false,publication_before_deadline_verified:false}};
+}
+const ashiyaCalendar214='https://www.boatrace-ashiya.com/modules/raceinfo/?page=index_raceindex&targetday=20261210';
+function ashiyaDetailedUrl214(number){
+ return 'https://www.boatrace-ashiya.com/modules/datafile/?page=index_motor_histdtl&motor_no='+number+'&dtl=23&select=24';
+}
+function ashiyaPrior214(detail,index,race,c,e,ranking,motorStats,now=new Date()){
+ const q=ashiyaStats213;
+ if(!ashiyaNewScope213(race,c)||motorStats?.get(e.frame)?.period_end_jst!==q.prior||
+    !eligibleMotorPrior170(race,e,ranking))problem('芦屋12/5版と同日の機材割当を確認できません。');
+ const expected=new URL(ashiyaDetailedUrl214(e.motor.number));
+ const row=[...index.querySelectorAll('table.par-table01 tbody tr')].filter(tr=>compact(tr.cells[0]?.textContent)===String(e.motor.number));
+ const links=row.length===1?[...row[0].cells[0].querySelectorAll('a[href]')]:[];
+ const actual=links.length===1?new URL(links[0].getAttribute('href'),q.detail):null;
+ if(!actual||actual.origin!==expected.origin||actual.pathname!==expected.pathname||actual.username||actual.password||actual.hash||
+    [...actual.searchParams].length!==4||[...expected.searchParams].some(([k,v])=>actual.searchParams.getAll(k).length!==1||actual.searchParams.get(k)!==v))
+    problem('芦屋の12/5版に対象号機の公式履歴リンクがありません。');
+ const backs=[...detail.querySelectorAll('.return-botton a[href]')].filter(a=>compact(a.textContent)==='モーター台帳へ戻る');
+ const back=backs.length===1?new URL(backs[0].getAttribute('href'),expected):null;
+ if(!back||back.origin!==expected.origin||back.pathname!==expected.pathname||back.username||back.password||back.hash||
+    [...back.searchParams].length!==3||back.searchParams.get('page')!=='index_motordata'||back.searchParams.get('dlt')!=='23'||back.searchParams.get('select')!=='24')
+    problem('芦屋の個別台帳は対象の12/5版と一致しません。');
+ const lot={start:q.lot,through:q.prior,source_url:q.detail,priorMeetingBridge:true,calendar_source_url:ashiyaCalendar214};
+ const h=ashiyaHistoryRows214(detail,race,c,lot);
+ if(h.n!==e.motor.number||h.entrant.frame!==e.frame)problem('芦屋の個別台帳の機番が一致しません。');
+ const current=h.all.filter(m=>m.period_end_jst>q.prior);
+ if(current.length!==1||current[0].period_start_jst!==q.start||current[0].period_end_jst!==q.end||
+    compact(current[0].meeting_title)!=='BTS日向開設16周年記念'||current[0].registration_number!==e.registration_number||
+    compact(current[0].racer_name)!==compact(e.name))problem('芦屋の現開催の割当を個別台帳で照合できません。');
+ const blocks=[...detail.querySelectorAll('.motor_histdtl .par-toggle .racetitle')].map(k=>{
+  const t=k.querySelector('.title_date,.title_user_none');return compact(k.textContent.replace(t?.textContent??'',''));
+ });
+ if(blocks.join('|')!=='BTS日向開設16周年記念|BTS金峰開設22周年記念|マスターズリーグ第8戦|BTS宮崎開設12周年記念')
+  problem('芦屋の直近開催の並びを確認できません。');
+ for(const m of h.all.filter(x=>x.period_end_jst<=q.prior)){
+  const spans={'BTS金峰開設22周年記念':'2026-12-01/2026-12-05','マスターズリーグ第8戦':'2026-11-20/2026-11-25','BTS宮崎開設12周年記念':'2026-11-08/2026-11-12'};
+  if(spans[compact(m.meeting_title)]!==m.period_start_jst+'/'+m.period_end_jst)problem('芦屋の前節の開催日が公式一覧と一致しません。');
+ }
+ const prior=h.all.filter(m=>m.period_end_jst<=q.prior).slice(0,3);
+ if(!prior.length||prior.some(m=>!m.official_finish_sequence||m.official_finish_sequence.includes('未確認')))
+  problem('芦屋で公式着順付きの前節を確認できません。');
+ const out=priorCandidate166(prior,expected.href,q.prior,race,c,e,ranking,now,lot);
+ if(!out)problem('芦屋の前節候補を作成できません。');
+ Object.assign(out.evidence,{method:'official_relay',statistics_edition_source_url:q.detail,
+   detail_edition_backlink_verified:true,current_meeting_identity_crosschecked_and_excluded:true});
+ return out;
+}
+const ashiyaKWindows214=Object.freeze([
+ {start:'2026-11-01',end:'2026-11-05',title:'BTSオラレ日南開設15周年記念'},
+ {start:'2026-10-23',end:'2026-10-26',title:'KBCラジオ杯'}
+]);
+function ashiyaKMeeting214(group,inputs){
+ const dates=miyajimaDays(group.start,group.end);
+ if(inputs.length!==dates.length)problem('芦屋の過去節の公式成績に日付不足があります。');
+ return inputs.map((buf,i)=>{
+  const day=dates[i],{plain,name}=extractK114(buf,'K'+day.slice(2).replaceAll('-','')+'.lzh');
+  const d=groupedArchiveParser(new TextDecoder('shift_jis',{fatal:true}).decode(plain),name,'21','芦屋');
+  if(d.day!==day||d.dayNumber!==i+1||compact(d.title)!==group.title||d.rows.length!==72)problem('芦屋の過去節の公式成績が一致しません。');
+  return d;
+ });
+}
+function fillAshiyaThird214(candidate,group,days){
+ if(candidate.meetings.length!==2)return 'skip';
+ const rows=days.flatMap(d=>d.rows.filter(r=>r.motor_number===candidate.motor_number).map(r=>({...r,day:d.day})));
+ if(!rows.length)return 'unused';
+ const reg=new Set(rows.map(r=>r.registration_number)),names=new Set(rows.map(r=>compact(r.racer_name)));
+ if(reg.size!==1||names.size!==1)return 'conflict';
+ const marks=rows.map(r=>/^0[1-6]$/.test(r.finish)?r.finish.slice(1):r.finish).join(' ');
+ const sources=days.map(d=>officialKArchiveURL(d.day));
+ candidate.meetings.push({period_start_jst:group.start,period_end_jst:group.end,meeting_title:group.title,
+  racer_name:rows[0].racer_name,registration_number:rows[0].registration_number,
+  official_finish_sequence:marks,official_finish_sequence_original:marks,source_url:sources[0],source_archive_urls:sources,
+  source_as_of_date_jst:null,display_order:3,handling:'reference_only',pre_race_publication_verified:false});
+ candidate.evidence.third_meeting_source='complete_official_daily_results';
+ return 'filled';
 }
 function parseMotorHistory(doc,race,card,now=new Date(),extraLot=null,ranking=null){
  if(!historySupported(race))problem('この履歴読取は丸亀・鳴門・徳山専用です。');
@@ -3437,7 +3515,40 @@ async function autoMotorHistory177(race,signal,sameRequest){
   const karatsuStats197=karatsuStatsScope197(race,active);
   const amagasakiStats198=amagasakiStatsScope198(race,active);
   const mikuniStats199=mikuniStatsScope199(race,active);
-  if(!shimoMissing.length&&ashiyaNewScope213(race,active))return;
+  if(ashiyaNewScope213(race,active)){
+  if(!needs.length&&!shimoMissing.length)return;
+  const index=readMarkup(await read('motor_stats',null,null,'24'));
+  if(!valid()||ranking!==used)return;
+  const verified=ashiyaMotorStats202(index,race,active,used);
+  if(verified.size){
+   shimoStatsByCard195.set(active,{...priorShimo,motor:verified});render();
+  }
+  const collected=await Promise.allSettled(needs.filter(e=>verified.has(e.frame)).map(async e=>ashiyaPrior214(
+   readMarkup(await read('history','motor',String(e.motor.number).padStart(2,'0'),'ashiya24')),index,race,active,e,used,verified)));
+  if(!valid()||ranking!==used)return;
+  for(const x of collected)if(x.status==='fulfilled'&&!histories.has(x.value.frame)&&!priorCandidates166.has(x.value.frame))priorCandidates166.set(x.value.frame,x.value);
+  const byFrame=rows.map(e=>priorCandidates166.get(e.frame)).filter(x=>x?.evidence?.statistics_edition_source_url===ashiyaStats213.detail);
+  let needing=byFrame.filter(x=>x.meetings.length===2);
+  for(const group of ashiyaKWindows214){
+   if(!needing.length)break;
+   const batch=await Promise.allSettled(miyajimaDays(group.start,group.end).map(async day=>{
+    const u=new URL(motorRelay176);
+    u.searchParams.set('kind','archive');u.searchParams.set('venue','21');u.searchParams.set('day',day.replaceAll('-',''));
+    const r=await fetch(u,{signal,credentials:'omit',cache:'no-store',redirect:'error'});
+    if(!r.ok||r.headers.get('content-type')!=='application/octet-stream')problem('芦屋の過去節ファイルを取得できません。');
+    return r.arrayBuffer();
+   }));
+   if(!valid()||ranking!==used)return;
+   if(batch.some(x=>x.status!=='fulfilled'))break;
+   try{
+    const parsed=ashiyaKMeeting214(group,batch.map(x=>x.value));
+    needing=needing.filter(x=>fillAshiyaThird214(x,group,parsed)==='unused');
+   }catch{break;}
+  }
+  const total=byFrame.reduce((sum,x)=>sum+x.meetings.length,0),full=byFrame.filter(x=>x.meetings.length===3).length;
+  setStatus('historyStatus','芦屋：前節の参考候補 '+byFrame.length+'/6艇（'+total+'節、3節そろった艇 '+full+'/6）。公式モーター集計 '+verified.size+'/6艇。今節と締切前未確認の区別を維持。',total!==18||verified.size!==6);
+  render();return;
+ }
  if(shimoMissing.length){
    const entries=await Promise.allSettled(shimoMissing.map(async kind=>[kind,
      (tamaStats204?tamagawaBoatStats204:biwaStatsScope207(race,active)?biwaEquipmentStats207:ashiyaStats202?ashiyaMotorStats202:karatsuStats197?karatsuEquipmentStats197:(amagasakiStats198||mikuniStats199)?desktopEquipmentStats199:shimoEquipmentStats195)(readMarkup(
