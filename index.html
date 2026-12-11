@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.130</title>
+<title>競艇・モーター調査 v1.0.131</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.130</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.131</small></h1><div>公式出走表で、6艇の機材と直前展示を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">出走表を取得</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">URLを入力してください。投票機能はありません。</p>
 <details><summary>取得できないとき：公式ページのHTMLを使う</summary>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.130';
+const VER='1.0.131';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -3358,13 +3358,33 @@ function firstDayResult233(race,c,ranking,clock,snapshot){
  }
  return result;
 }
+const shimoCurrentDay234={"hashes":{"2026-12-08":"ac95a174fd9f4c7178037ab374ff8283d623031c83e4bafd0f17e3f4b9a699b5","2026-12-09":"022d85050c13719b2ed841527d23dec3ec4b06cf6a92e036d090efa772a80b7c","2026-12-10":"5c9005cc18f587ffe2672b2944f528f617e79537eb181907d9e77e195d1c9b03"},"draw_sha256":"78ddec5340aa6d9aaf33f737c4a96a9c71e7f4fcde53862ca063ac6d095b3e0b","records":{"3502":["渡邉英児",14,34,[["2026-12-08",8],["2026-12-09",6],["2026-12-09",12],["2026-12-10",6],["2026-12-10",11]]],"3523":["寳田亮治",40,71,[["2026-12-08",5],["2026-12-09",1],["2026-12-09",7],["2026-12-10",4]]],"3604":["武藤綾子",39,30,[["2026-12-08",1],["2026-12-08",10],["2026-12-09",3],["2026-12-10",1]]],"3637":["齋藤和政",43,23,[["2026-12-08",2],["2026-12-08",8],["2026-12-09",9],["2026-12-10",1],["2026-12-10",6]]],"3717":["立間充宏",32,35,[["2026-12-08",6],["2026-12-09",6],["2026-12-09",11],["2026-12-10",5],["2026-12-10",10]]],"3730":["塩崎優司",20,63,[["2026-12-08",1],["2026-12-08",7],["2026-12-09",5],["2026-12-10",2],["2026-12-10",7]]],"3744":["徳増秀樹",62,16,[["2026-12-08",5],["2026-12-08",12],["2026-12-09",9],["2026-12-10",7],["2026-12-10",12]]],"3809":["吉田光",18,68,[["2026-12-08",2],["2026-12-09",3],["2026-12-09",10],["2026-12-10",8]]],"3906":["飯山晃三",68,15,[["2026-12-08",5],["2026-12-09",2],["2026-12-09",8],["2026-12-10",4]]],"3968":["茶谷信次",35,54,[["2026-12-08",9],["2026-12-09",5],["2026-12-09",12],["2026-12-10",3],["2026-12-10",11]]],"4079":["出畑孝典",57,14,[["2026-12-08",7],["2026-12-09",7],["2026-12-09",11],["2026-12-10",8],["2026-12-10",12]]],"4099":["吉永則雄",56,29,[["2026-12-08",7],["2026-12-08",11],["2026-12-09",2],["2026-12-09",10],["2026-12-10",6],["2026-12-10",12]]],"4112":["大久保信一郎",52,28,[["2026-12-08",3],["2026-12-08",11],["2026-12-09",8],["2026-12-09",12],["2026-12-10",2]]],"4155":["長野壮志郎",69,59,[["2026-12-08",6],["2026-12-08",11],["2026-12-09",9],["2026-12-10",4],["2026-12-10",12]]],"4179":["広次修",45,17,[["2026-12-08",9],["2026-12-09",4],["2026-12-09",10],["2026-12-10",7],["2026-12-10",11]]],"4225":["土屋千明",19,36,[["2026-12-08",2],["2026-12-08",10],["2026-12-09",3],["2026-12-09",11],["2026-12-10",9]]],"4245":["高橋直哉",25,49,[["2026-12-08",2],["2026-12-08",11],["2026-12-09",7],["2026-12-10",2],["2026-12-10",6]]],"4306":["畔柳俊吾",36,33,[["2026-12-08",3],["2026-12-09",1],["2026-12-09",10],["2026-12-10",7]]],"4323":["山田佑樹",17,60,[["2026-12-08",3],["2026-12-08",9],["2026-12-09",2],["2026-12-10",5],["2026-12-10",11]]],"4347":["魚谷香織",65,22,[["2026-12-08",3],["2026-12-08",10],["2026-12-09",4],["2026-12-09",12],["2026-12-10",7]]],"4592":["小林孝弘",23,39,[["2026-12-08",1],["2026-12-08",8],["2026-12-09",6],["2026-12-10",2],["2026-12-10",10]]],"4654":["篠田優也",49,51,[["2026-12-08",4],["2026-12-08",11],["2026-12-09",3],["2026-12-09",12],["2026-12-10",4],["2026-12-10",10]]],"4759":["今泉友吾",67,58,[["2026-12-08",7],["2026-12-08",12],["2026-12-09",4],["2026-12-10",6],["2026-12-10",10]]],"4766":["石井孝之",53,37,[["2026-12-08",1],["2026-12-08",6],["2026-12-09",4],["2026-12-10",2],["2026-12-10",11]]],"4794":["和田拓也",58,44,[["2026-12-08",6],["2026-12-08",12],["2026-12-09",7],["2026-12-09",12],["2026-12-10",9]]],"4819":["蜂須瑞生",61,42,[["2026-12-08",5],["2026-12-08",10],["2026-12-09",7],["2026-12-10",3],["2026-12-10",12]]],"4944":["田代達也",15,25,[["2026-12-08",4],["2026-12-09",5],["2026-12-09",10],["2026-12-10",4],["2026-12-10",9]]],"5027":["重冨勇哉",50,12,[["2026-12-08",5],["2026-12-09",1],["2026-12-09",9],["2026-12-10",5],["2026-12-10",9]]],"5057":["上田紗奈",41,31,[["2026-12-08",8],["2026-12-09",1],["2026-12-09",11],["2026-12-10",3],["2026-12-10",7]]],"5063":["大塚雅治",24,46,[["2026-12-08",5],["2026-12-08",9],["2026-12-09",2],["2026-12-10",3],["2026-12-10",10]]],"5144":["中尾彩香",47,67,[["2026-12-08",1],["2026-12-08",11],["2026-12-09",8],["2026-12-10",5]]],"5150":["坂本雄紀",55,56,[["2026-12-08",4],["2026-12-08",12],["2026-12-09",6],["2026-12-09",10],["2026-12-10",5],["2026-12-10",12]]],"5151":["山下奈緒",37,52,[["2026-12-08",6],["2026-12-08",10],["2026-12-09",2],["2026-12-10",3]]],"5217":["藤原碧生",26,66,[["2026-12-08",8],["2026-12-08",12],["2026-12-09",3],["2026-12-09",8],["2026-12-10",4],["2026-12-10",11]]],"5247":["大森翼",71,13,[["2026-12-08",7],["2026-12-09",4],["2026-12-09",11],["2026-12-10",1]]],"5268":["山本幸也",22,20,[["2026-12-08",2],["2026-12-08",9],["2026-12-09",4],["2026-12-10",1],["2026-12-10",10]]],"5286":["坂井滉哉",34,24,[["2026-12-08",4],["2026-12-09",2],["2026-12-09",6],["2026-12-10",9]]],"5344":["谷口丞",59,55,[["2026-12-08",7],["2026-12-09",1],["2026-12-09",6],["2026-12-10",2],["2026-12-10",8]]],"5376":["吉田一心",63,43,[["2026-12-08",3],["2026-12-09",5],["2026-12-09",9],["2026-12-10",1]]],"5420":["吉原快誓",46,19,[["2026-12-08",2],["2026-12-08",6],["2026-12-09",7],["2026-12-10",3],["2026-12-10",8]]],"5464":["宮田栞",60,41,[["2026-12-08",4],["2026-12-09",3],["2026-12-09",9],["2026-12-10",6]]],"5479":["小紫凌久",12,64,[["2026-12-08",8],["2026-12-09",1],["2026-12-09",8],["2026-12-10",5]]]}};
+function shimoMeetingFor234(race,c,ranking,clock){
+ const result=new Map(),s=shimoCurrentDay234;
+ if(!shimoStatsScope195(race,c)||race.hd!=='20261211'||race.date!=='2026-12-11'||jst(clock).slice(0,10)<race.date||
+    c.entrants.length!==6||![e=>e.frame,e=>e.registration_number,e=>e.motor.number,e=>e.boat.number].every(fn=>new Set(c.entrants.map(fn)).size===6))return result;
+ const sources=Object.entries(s.hashes).map(([day,sha256])=>({date_jst:day,source_url:officialKArchiveURL(day),source_sha256:sha256}));
+ for(const e of c.entrants){
+  const r=s.records[e.registration_number];
+  if(!r||r[0]!==compact(e.name)||r[1]!==e.motor.number||r[2]!==e.boat.number||
+   e.motor.reported_change_indicator||e.boat.reported_change_indicator||
+   drawAssignmentFor(race,e,ranking).status!=='matched_reference')continue;
+  const shared={starts:r[3].length,period_start_jst:'2026-12-08',period_end_jst:'2026-12-10',
+   sources,supporting_races:r[3].map(([date_jst,race_number])=>({date_jst,race_number})),
+   draw_assignment_source_url:rankingUrl(race),draw_snapshot_sha256:s.draw_sha256,matched_racecard_source_url:race.racecard_url,
+   scope:'current_meeting_through_previous_day',sample_basis:'count_of_normal_finishes_in_official_results',
+   handling:'reference_only',racecard_denominator_match_verified:false,publication_before_deadline_verified:false};
+  result.set(e.frame,{motor:{...shared,motor_number:r[1]},boat:{...shared,boat_number:r[2]}});
+ }
+ return result;
+}
 function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),ranking=null,refreshReview=null,runEvidence=new Map(),kDayChecks=new Map(),extraLot=null,candidates166=new Map()){
  if(!race||card?.race_id!==race.race_id)return null;
  const lot=kojimaLot(race,card,ranking)??tsuOpeningLot210(race,card,ranking,clock);
  histories=new Map(card.entrants.flatMap(e=>{const h=matchingHistory(race,lot,e,histories.get(e.frame));return h?[[e.frame,h]]:[];}));
  const activeKLot=selectTokuyamaLot(race,extraLot);
  const kojimaRuns=refreshReview?new Map():kojimaRuns220(race,card,clock,ranking);
- const firstDay=refreshReview?new Map():race.venue==='20'?wakaDayOneFor233(race,card,ranking,clock):ashiyaDayOneFor231(race,card,ranking,clock);
+ const firstDay=refreshReview?new Map():race.venue==='19'?shimoMeetingFor234(race,card,ranking,clock):race.venue==='20'?wakaDayOneFor233(race,card,ranking,clock):ashiyaDayOneFor231(race,card,ranking,clock);
  const tamaMotor=refreshReview?new Map():tamaMotorStats221(race,card,ranking,clock);
  const wakaSecond=!refreshReview&&wakaScope222(race,card)?wakaStats222(race,card,ranking,clock):null;
  const todaMaintenance=refreshReview?new Map():todaMaintenanceFor223(race,card,ranking,clock);
@@ -4621,11 +4641,11 @@ function render(){
   }
   if(row.boat_current_meeting_statistics_reference){
    const s=row.boat_current_meeting_statistics_reference;
-   line('small','公式レース結果から数えたボート出走回数（出走表とは別・参考）：'+s.period_end_jst+' ／ '+s.starts+'走');
+   line('small','公式レース結果から数えたボート出走回数（出走表とは別・参考）：'+(race.venue==='19'?s.period_start_jst+'〜':'')+s.period_end_jst+' ／ '+s.starts+'走');
   }
   if(row.motor_current_meeting_statistics_reference){
    const s=row.motor_current_meeting_statistics_reference;
-   line('small',['16','20','21'].includes(race.venue)?'公式レース結果から数えたモーター出走回数（出走表とは別・参考）：'+s.period_end_jst+' ／ '+s.starts+'走':
+   line('small',['16','19','20','21'].includes(race.venue)?'公式レース結果から数えたモーター出走回数（出走表とは別・参考）：'+(race.venue==='19'?s.period_start_jst+'〜':'')+s.period_end_jst+' ／ '+s.starts+'走':
     '公式のモーター今節集計（出走表とは別・参考）：'+s.period_start_jst+'〜'+s.period_end_jst+' ／ '+s.starts+'走');
   }
   if(data.equipment_lot_reference){
