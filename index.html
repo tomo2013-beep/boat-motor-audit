@@ -48,7 +48,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="motorExportDetail164"></p>
 <a id="motorExportAction164" href="#historySection" hidden>公式履歴の取り込みへ</a></section>
 <div class="actions" aria-label="JSONの保存とコピー">
-<button id="save">要約室用JSONを保存</button>
+<button id="save">監視室用JSON出力</button>
 <button id="copyAudit" class="secondary">要約室用JSONをコピー</button>
 </div>
 <div id="manualAudit" hidden><label for="manualAuditText">コピーできない場合は、ここを選択して手動でコピー</label>
@@ -5299,7 +5299,7 @@ function render(){
  const review=data?.racecard_refresh_review;
  showFollowup(data,race);showMotorExportCheck164(data);
  $('cardRefreshReview').hidden=!review;
- $('save').textContent=review?'以前の参考資料JSONを保存':'要約室用JSONを保存';
+ $('save').textContent=review?'以前の参考資料JSONを保存':'監視室用JSON出力';
  $('copyAudit').textContent=review?'以前の参考資料JSONをコピー':'要約室用JSONをコピー';
  if(review)$('cardReviewOfficialLink').href=review.retained_source_url;
  const shown=v=>v===null?'未確認':v==='red_indicator'?'赤い変更表示':String(v);
