@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.172</title>
+<title>競艇・モーター調査 v1.0.173</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.172</small></h1><div>公式出走表で、6艇の機材・前検タイム・使用履歴を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.173</small></h1><div>公式出走表で、6艇の機材・前検タイム・使用履歴を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">手動で取得・再試行</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">公式出走表URLを貼ると、自動で検索します。投票機能はありません。</p>
 <p id="urlAuditProgress" role="status" aria-live="polite" hidden></p>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.172';
+const VER='1.0.173';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -283,7 +283,8 @@ function parseCard(doc,race){
  });
  if(entrants.length!==6||new Set(entrants.map(r=>r.frame)).size!==6||new Set(entrants.map(r=>r.registration_number)).size!==6)
   problem('枠と登録番号が一意な6艇を確認できません。欠場や取得不備は元資料を確認してください。');
- return {race_id:race.race_id,deadline_jst:deadlineFrom(doc,race),entrants:entrants.sort((a,b)=>a.frame-b.frame),meeting_context166:meetingStart166(doc,race),verified_meeting_end_278:['01','06'].includes(race.venue)?officialMeetingEnd278(doc,race):null,
+ return {race_id:race.race_id,deadline_jst:deadlineFrom(doc,race),entrants:entrants.sort((a,b)=>a.frame-b.frame),meeting_context166:meetingStart166(doc,race),
+  ...(race.venue==='05'&&race.date==='2026-12-16'?{tamaTitle173:compact(doc.querySelector('h2.heading2_titleName')?.textContent)}:{}),verified_meeting_end_278:['01','06'].includes(race.venue)?officialMeetingEnd278(doc,race):null,
   ...(race.venue==='16'&&['20261210','20261211','20261212','20261213'].includes(race.hd)?{kojima_opening_event:
    [...doc.querySelectorAll('h2.heading2_titleName')].length===1&&compact(doc.querySelector('h2.heading2_titleName').textContent)==='日本トーター杯'}:{}),
   ...(race.venue==='09'&&race.date>=tsuOpening210.start&&race.date<=tsuOpening210.end?{
@@ -2614,9 +2615,53 @@ const kojimaLots=Object.freeze([
  Object.freeze({start:'2025-12-17',through:'2026-12-09',source_url:'https://www.kojimaboat.jp/00info/2025.htm',basis:'official_past_reset_notice'}),
  Object.freeze({start:'2026-12-10',through:'2026-12-15',source_url:'https://www.kojimaboat.jp/00info/2026.htm',basis:'official_scheduled_opening_meeting'})
 ]);
+const tama173={"title":"四市組合設立59周年記念BTS市原カップ","date":"2026-12-16","lot":"2026-04-18","through":"2026-12-12","drawHash":"02258e5b913e414b1e98ffb8a2d8c8616dbb067ed6cde6c3e34bf2c18af203e3","statsHash":"ed0a3dff8fd2004c26c7998a7a233beffd2e50f681de634fa361e823e63d2049","drawAt":"2026-12-15T11:29:11Z","statsAt":"2026-12-15T11:29:11Z","draws":{"3277":["齋藤勇",42,68,6.59],"3319":["山崎義明",18,46,6.72],"3388":["今垣光太郎",47,36,6.7],"3391":["鈴木茂正",22,85,6.67],"3401":["上田隆章",61,22,6.63],"3436":["柏野幸二",45,25,6.66],"3484":["芝田浩治",48,39,6.53],"3652":["森下勇",23,80,6.59],"3685":["荒井輝年",54,50,6.6],"3790":["佐口達也",17,29,6.6],"3999":["大瀧明日香",35,45,6.52],"4043":["桐本康臣",12,77,6.57],"4075":["中野次郎",43,47,6.67],"4154":["森安弘雅",49,72,6.57],"4168":["石野貴之",46,24,6.72],"4175":["川尻泰輔",26,76,6.66],"4181":["花本夏樹",63,75,6.6],"4200":["早川尚人",41,35,6.63],"4253":["西川真人",40,43,6.65],"4319":["三宅潤",11,48,6.61],"4327":["加藤翔",31,49,6.62],"4332":["村上彰一",75,54,6.7],"4524":["深谷知博",67,26,6.58],"4640":["山ノ内雅人",65,60,6.6],"4688":["永井彪也",71,55,6.58],"4782":["浜崎準也",55,70,6.58],"4804":["高田ひかる",70,83,6.55],"4813":["宮内直哉",37,42,6.73],"4847":["佐藤隆太郎",53,51,6.56],"5012":["加倉侑征",32,31,6.6],"5045":["平川香織",20,40,6.57],"5077":["滝沢崚",50,33,6.58],"5088":["高憧四季",27,30,6.6],"5090":["生方靖亜",57,69,6.61],"5112":["砂長知輝",14,62,6.5],"5138":["村本大成",19,74,6.59],"5174":["川井萌",36,65,6.58],"5218":["山田理央",62,53,6.63],"5220":["青木蓮",52,82,6.57],"5282":["中本大樹",51,64,6.51],"5314":["中曽瑠華",64,32,6.57],"5329":["金子龍斗",66,79,6.55],"5331":["佐藤永梧",58,66,6.51],"5439":["志賀美優",28,56,6.52]},"stats":{"11":[3442,20,33,30,154],"12":[3237,22,23,25,139],"13":[2516,19,21,25,159],"14":[4254,28,29,24,134],"15":[2652,19,16,25,132],"16":[2168,18,13,18,143],"17":[3741,32,23,27,147],"18":[3660,24,32,23,153],"19":[3933,32,27,25,150],"20":[3519,30,27,24,162],"21":[2897,18,24,23,145],"22":[2876,26,18,31,153],"23":[3546,28,22,31,141],"24":[1805,12,12,17,133],"25":[2137,14,14,14,131],"26":[3133,24,23,30,150],"27":[3974,25,35,27,151],"28":[4331,29,26,23,127],"29":[2177,16,16,27,147],"30":[2721,21,16,27,136],"31":[4000,37,25,23,155],"32":[4500,38,34,31,160],"33":[2400,12,24,22,150],"34":[3041,23,22,19,148],"35":[2899,24,16,22,138],"36":[3924,32,30,26,158],"37":[3521,21,29,14,142],"38":[2576,15,19,14,132],"39":[3067,26,20,23,150],"40":[3221,18,30,23,149],"41":[3776,23,31,31,143],"42":[4167,37,23,22,144],"43":[3421,25,27,27,152],"44":[2973,21,23,25,148],"45":[3514,23,29,27,148],"46":[3716,32,23,24,148],"47":[3014,21,23,30,146],"48":[3258,25,18,26,132],"49":[3910,25,36,24,156],"50":[3896,35,25,30,154],"51":[3636,33,27,33,165],"52":[3357,29,19,22,143],"53":[3869,40,25,37,168],"54":[4076,31,33,23,157],"55":[4107,28,41,37,168],"56":[3043,29,20,21,161],"57":[4359,34,34,31,156],"58":[3497,24,26,25,143],"59":[2574,14,21,20,136],"60":[2483,16,21,26,149],"61":[4596,36,38,29,161],"62":[3375,22,32,27,160],"63":[3660,31,25,18,153],"64":[3333,22,28,20,150],"65":[3418,21,33,23,158],"66":[3490,29,23,25,149],"67":[4000,24,34,14,145],"68":[3148,26,25,26,162],"69":[2778,14,21,13,126],"70":[3533,23,30,26,150],"71":[3354,23,30,27,158],"72":[2708,21,18,39,144],"73":[2727,26,16,27,154],"74":[2671,24,19,27,161],"75":[3624,30,24,25,149]}};
+// Tamagawa 12/16 opening card: independently preserved venue draw and prior aggregate.
+const tamaDraw173='https://www.boatrace-tamagawa.com/modules/raceinfo/?page=index_timerank';
+const tamaList173='https://www.boatrace-tamagawa.com/modules/datafile/';
+const tamaRanking173=new WeakSet();
+function tamaScope173(r,c){
+ return r.venue==='05'&&r.date===tama173.date&&c?.race_id===r.race_id&&
+   c.meeting_context166?.start===tama173.date&&c.tamaTitle173===tama173.title;
+}
+function tamaSavedDraw173(r,c,now){
+ if(!tamaScope173(r,c)||+now<+new Date(tama173.drawAt)||c.entrants.length!==6)return null;
+ const data=new Map(),drawAssignment=new Map();
+ const src={source_url:tamaDraw173,source_page_date_jst:r.date,handling:'reference_only',publication_before_deadline_verified:false};
+ for(const e of c.entrants){
+  const m=tama173.draws[e.registration_number];
+  if(!m||m[0]!==compact(e.name)||m[1]!==e.motor.number||m[2]!==e.boat.number)return null;
+  drawAssignment.set(e.frame,{...src,status:'matched_reference',missing_reason:null,registration_number:e.registration_number,motor_number:m[1],boat_number:m[2]});
+  data.set(e.frame,{...src,time_s:m[3],missing_reason:null,ingested_at_jst:jst(now),measurement_at_jst:null});
+ }
+ const out={data,drawAssignment,evidence:{...src,id:'official_motor_precheck',method:'preserved_official_edition',
+  source_sha256:tama173.drawHash,retrieved_at_jst:jst(new Date(tama173.drawAt)),ingested_at_jst:jst(now),
+  page_identity:'venue_meeting_title_opening_day_matched',independent_content_verification:false}};
+ tamaRanking173.add(out);
+ return out;
+}
+function tamaStats173(r,c,rank,now){
+ const out=new Map();
+ if(!tamaScope173(r,c)||+now<+new Date(tama173.statsAt)||!rank||c.entrants.length!==6||
+   !c.entrants.every(e=>drawAssignmentFor(r,e,rank).status==='matched_reference'))return out;
+ for(const e of c.entrants){
+  const record=tama173.stats[e.motor.number];if(!record)continue;
+  const [rate,a,b,d,n]=record;
+  if(!n||a+b+d>n||Math.round((a+b)*10000/n)!==rate||
+     rate/100!==e.motor.two_place_rate_pct||Math.round((a+b+d)*10000/n)/100!==e.motor.three_place_rate_pct)continue;
+  out.set(e.frame,{sample_count:n,period_start_jst:tama173.lot,period_end_jst:tama173.through,missing_reason:null,
+   statistics_evidence:{source_url:tamaList173,source_as_of_date_jst:tama173.through,source_sha256:tama173.statsHash,
+    method:'preserved_official_edition',retrieved_at_jst:jst(new Date(tama173.statsAt)),matched_racecard_source_url:r.racecard_url,
+    draw_assignment_source_url:drawAssignmentFor(r,e,rank).source_url,first_places:a,second_places:b,third_places:d,
+    period_start_basis:'official_current_lot_scope_not_individual_first_run',sample_basis:'official_starts',handling:'reference_only',
+    publication_before_deadline_verified:false}});
+ }
+ return out;
+}
+
 function drawAssignmentFor(race,row,ranking){
  const sample=ranking?.drawAssignment?.get(row.frame);
- const source=rankingUrl(race);
+ const source=tamaRanking173.has(ranking)?tamaDraw173:rankingUrl(race);
  if(ranking?.evidence?.source_url!==source||ranking.evidence.source_page_date_jst!==race.date||
   sample?.source_url!==source||sample.source_page_date_jst!==race.date||sample.registration_number!==row.registration_number)
   return {status:'unconfirmed',missing_reason:'同日の公式抽選・前検表を照合していません。',source_url:null,source_page_date_jst:null,
@@ -4049,7 +4094,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
  const activeKLot=selectTokuyamaLot(race,extraLot);
  const kojimaRuns=refreshReview?new Map():kojimaScope266(race,card)?kojimaRuns266(race,card,ranking,clock):kojimaScope245(race,card)?kojimaRuns245(race,card,clock,ranking):kojimaRuns220(race,card,clock,ranking);
  const firstDay=refreshReview?new Map():dayTwoScope267(race,card)?dayTwoRuns267(race,card,ranking,clock):tsuMeetingScope265(race,card)?tsuMeetingRuns265(race,card,ranking,clock):shimoMeetingScope263(race,card)?shimoMeetingRuns263(race,card,ranking,clock):amagaMeetingScope262(race,card)?amagaMeetingRuns262(race,card,ranking,clock):hamaMeetingScope260(race,card)?hamaMeetingRuns260(race,card,ranking,clock):miyaMeetingScope255(race,card)?miyaMeetingRuns255(race,card,ranking,clock):shimoMeetingScope254(race,card)?shimoMeetingRuns254(race,card,ranking,clock):amagaMeetingScope253(race,card)?amagaMeetingRuns253(race,card,ranking,clock):biwaMeetingScope252(race,card)?biwaMeetingRuns252(race,card,clock,ranking):wakaMeetingScope251(race,card)?wakaMeetingRuns251(race,card,clock,ranking):ashiyaMeetingScope250(race,card)?ashiyaMeetingRuns250(race,card,clock,ranking):karatsuMeetingScope249(race,card)?karatsuMeetingRuns249(race,card,clock,ranking):race.venue==='19'?shimoMeetingFor234(race,card,ranking,clock):race.venue==='20'?wakaDayOneFor233(race,card,ranking,clock):ashiyaDayOneFor231(race,card,ranking,clock);
- const tamaMotor=refreshReview?new Map():tamaMotorStats221(race,card,ranking,clock);
+ const tamaMotor=refreshReview?new Map():tamaScope173(race,card)?tamaStats173(race,card,ranking,clock):tamaMotorStats221(race,card,ranking,clock);
  const marugame=refreshReview?null:marugameStats235(race,card,ranking,clock);
  const fukuoka=refreshReview?null:fukuokaStats236(race,card,ranking,clock);
  const edogawa=refreshReview?null:edogawaStats238(race,card,ranking,clock);
@@ -5103,6 +5148,10 @@ async function autoMotorHistory177(race,signal,sameRequest){
  const active=card;
  const valid=()=>sameRequest()&&!signal.aborted&&current()?.race_id===race.race_id&&card===active&&!cardRefreshReview;
  if(!valid()||active?.race_id!==race.race_id||active.entrants.length!==6||$('historyFiles').disabled)return;
+ if(tamaScope173(race,active)&&!ranking){
+  const r=tamaSavedDraw173(race,active,new Date());
+  if(r){ranking=r;setStatus('rankingStatus','多摩川公式の保存前検表：割当・前検 6/6艇一致（参考）。');render();}
+ }
  if(kojimaScope266(race,active)){
   const n=kojimaRuns266(race,active,ranking,new Date()).size;
   setStatus('historyStatus','児島：初日〜3日目の公式結果から今節出走回数 '+n+'/6艇（モーター・ボート共通の参考値）。機材不一致や通常着順でない走は保留。通算集計・締切前掲載は未確認。',n!==6);
