@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.177</title>
+<title>競艇・モーター調査 v1.0.178</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.177</small></h1><div>公式出走表で、6艇の機材・前検タイム・使用履歴を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.178</small></h1><div>公式出走表で、6艇の機材・前検タイム・使用履歴を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">手動で取得・再試行</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">公式出走表URLを貼ると、自動で検索します。投票機能はありません。</p>
 <p id="urlAuditProgress" role="status" aria-live="polite" hidden></p>
@@ -122,7 +122,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.177';
+const VER='1.0.178';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -475,9 +475,20 @@ function tokuMotorOnly271(r,e,d){
  return r?.race_id==='20261215-18-03'&&e.frame===4&&e.registration_number==='5049'&&e.motor.number===58&&e.boat.number===31&&
   !e.motor.reported_change_indicator&&v?.motor_number===58&&v.racecard_boat_number===31&&v.draw_boat_number===68;
 }
+function fukuMeeting178(r,c){
+ return r?.venue==='22'&&c?.race_id===r.race_id&&c?.meeting_context166?.start==='2026-12-13'&&
+  r.date>='2026-12-13'&&r.date<='2026-12-18';
+}
+function fukuMotorOnly178(r,e,d){
+ const m=d?.fukuoka_motor_only_reference;
+ return r?.venue==='22'&&m?.target_race_id===r.race_id&&d.source_page_date_jst===r.date&&
+  m.registration_number===e.registration_number&&!e.motor.reported_change_indicator&&
+  m.motor_number===e.motor.number&&m.racecard_boat_number===e.boat.number&&
+  Number.isInteger(m.draw_boat_number)&&m.draw_boat_number!==e.boat.number;
+}
 function eligibleMotorPrior170(race,entrant,ranking){
  const draw=drawAssignmentFor(race,entrant,ranking);
- return draw.status==='matched_reference'||(race.venue==='03'&&draw.motor_only_match===true&&draw.motor_only_number===entrant.motor.number)||tokuMotorOnly271(race,entrant,draw)||tokuMotorOnly177(race,entrant,draw)||karaMotorOnly273(race,entrant,draw);
+ return draw.status==='matched_reference'||(race.venue==='03'&&draw.motor_only_match===true&&draw.motor_only_number===entrant.motor.number)||tokuMotorOnly271(race,entrant,draw)||tokuMotorOnly177(race,entrant,draw)||karaMotorOnly273(race,entrant,draw)||fukuMotorOnly178(race,entrant,draw);
 }
 function priorCandidate166(all,source,date,race,card,entrant,ranking,now,lot=null){
  const venue=livePriorVenue167[race.venue];
@@ -2696,6 +2707,11 @@ function parseRanking(doc,race,card,now=new Date()){
    !e.motor.reported_change_indicator&&Number.isInteger(m.motor)&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
    Number.isInteger(m.boat)&&Number.isInteger(e.boat.number)&&m.boat!==e.boat.number&&boatCounts.get(m.boat)===1&&
    card.entrants.filter(x=>x.motor.number===m.motor).length===1;
+  const fukuOnly=fukuMeeting178(race,card)&&Boolean(reason)&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
+   !e.motor.reported_change_indicator&&Number.isInteger(m.motor)&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
+   Number.isInteger(m.boat)&&Number.isInteger(e.boat.number)&&m.boat!==e.boat.number&&boatCounts.get(m.boat)===1&&
+   card.entrants.filter(x=>x.motor.number===m.motor).length===1;
+  if(fukuOnly)reason=e.frame+'号艇：'+m.motor+'号モーターのみ一致。ボートは出走表 '+e.boat.number+'／前検表 '+m.boat+'、ボート・前検タイムは保留。';
   const karaOnly=karatsuStatsScope197(race,card)&&reason&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
    !e.motor.reported_change_indicator&&m.motor!==null&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
    m.boat!==null&&e.boat.number!==null&&m.boat!==e.boat.number&&boatCounts.get(m.boat)===1&&
@@ -2712,6 +2728,8 @@ function parseRanking(doc,race,card,now=new Date()){
   drawAssignment.set(e.frame,{status:reason?'unconfirmed':'matched_reference',
    ...(scopedBoatConflict?{boat_number_conflict:{racecard:e.boat.number,draw:m.boat},motor_only_match:true,motor_only_number:m.motor}:{}),
    ...(motorOnly?{motor_only_match:true,motor_only_number:m.motor}:{}),
+   ...(fukuOnly?{fukuoka_motor_only_reference:{target_race_id:race.race_id,registration_number:e.registration_number,
+    motor_number:m.motor,racecard_boat_number:e.boat.number,draw_boat_number:m.boat}}:{}),
    ...(karaOnly?{karatsu_motor_only_reference:{motor_number:m.motor,racecard_boat_number:e.boat.number,draw_boat_number:m.boat}}:{}),
    ...(tokuOnly177?{tokuyama_motor_only_reference:{scope:'official_same_day_draw_20261212_series',motor_number:m.motor,racecard_boat_number:e.boat.number,draw_boat_number:m.boat}}:
     tokuOnly?{tokuyama_motor_only_reference:{motor_number:58,racecard_boat_number:31,draw_boat_number:68}}:{}),
@@ -4195,10 +4213,11 @@ const FUK_DRAW258="<title>モーター抽選結果・前検タイムランキン
 const FUK_DRAW_SHA258='e006decea646c46cdf189cdb5afcb9e68f8ec37e1e417fec38caff248f8e99b8';
 function fukuokaStats236(race,c,ranking,clock=new Date()){
  const out={motor:new Map(),boat:new Map()};
- if(!fukuokaScope236(race,c)||jst(clock).slice(0,10)<race.date||c.entrants.length!==6||
-  ![e=>e.frame,e=>e.registration_number,e=>e.motor.number,e=>e.boat.number].every(fn=>new Set(c.entrants.map(fn)).size===6)||
-  !c.entrants.every(e=>drawAssignmentFor(race,e,ranking).status==='matched_reference'))return out;
+ if(!fukuMeeting178(race,c)||jst(clock).slice(0,10)<race.date||c.entrants.length!==6||
+  ![e=>e.frame,e=>e.registration_number,e=>e.motor.number,e=>e.boat.number].every(fn=>new Set(c.entrants.map(fn)).size===6))return out;
  for(const e of c.entrants)for(const kind of ['motor','boat']){
+  const d=drawAssignmentFor(race,e,ranking);
+  if(d.status!=='matched_reference'&&!(kind==='motor'&&fukuMotorOnly178(race,e,d)))continue;
   const v=e[kind],s=fukuokaSnapshot236[kind],found=s.entries[v.number];
   if(!found||v.reported_change_indicator)continue;
   const [first,second,third,starts,shown]=found;
@@ -5470,8 +5489,10 @@ async function tryFukuRolling171(r,c,d,needs,read,valid){
  }
  const got=c.entrants.map(e=>histories.get(e.frame)??priorCandidates166.get(e.frame));
  const total=got.reduce((n,x)=>n+(x?.meetings?.length??0),0);
+ const only=c.entrants.filter(e=>fukuMotorOnly178(r,e,drawAssignmentFor(r,e,d))).map(e=>e.frame+'号艇');
  setStatus('historyStatus','福岡：'+through+'終了の公式集計版。各機の直近使用履歴 '+total+'/18節（参考）。'+
-  (errors.length?errors.join('／')+'。':'')+'今節・当日の成績とは別です。締切前の掲載は未確認。',total!==18);
+  (only.length?only.join('、')+'はモーターのみ照合、ボート・前検タイムは保留。':'')+
+  (errors.length?errors.join('／')+'。':'')+'今節・当日の成績とは別です。締切前の掲載は未確認。',total!==18||only.length>0);
  render();return true;
 }
 
@@ -5680,7 +5701,13 @@ async function autoMotorHistory177(race,signal,sameRequest){
      setStatus('rankingStatus','公式抽選表：モーター '+motor+'/6艇・モーターとボート '+same+'/6艇・前検タイム '+timed+'/6艇。一致しない項目は保留。',same!==6||timed!==6);
      render();
     }else{
-    if(miyaScope177(race,active)){
+    if(fukuMeeting178(race,active)){
+     const prefix=savedWaka?'保存した公式前検表（参考）：':'公式抽選表：';
+     const m=rows.filter(e=>eligibleMotorPrior170(race,e,next)).length;
+     const b=[...next.drawAssignment.values()].filter(a=>a.status==='matched_reference').length;
+     const t=[...next.data.values()].filter(v=>v.time_s!=null).length;
+     setStatus('rankingStatus',prefix+'モーター '+m+'/6艇・両機材 '+b+'/6艇・前検タイム '+t+'/6艇。一致しない項目は保留。',m!==6||b!==6||t!==6);
+    }else if(miyaScope177(race,active)){
      const count=[...next.drawAssignment.values()].filter(a=>a.status==='matched_reference').length;
      const context=miyaOpeningDrawReference177.has(next)?'初日（12/16）の公式前検表（対象日当日の確認ではありません）：':savedWaka?'保存した公式前検表（参考）：':'';
      setStatus('rankingStatus',context+'出走表と '+count+'/6艇を照合。照合できない艇は保留。',count!==6);
