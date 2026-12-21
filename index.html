@@ -1,5 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>競艇・モーター調査 v1.0.182</title>
+<title>競艇・モーター調査 v1.0.185</title>
 <style>
 :root{color-scheme:light;--ink:#142b36;--accent:#006a61;--line:#c7dbda;--muted:#3f5962;--paper:#fff;--warn:#a02525}*{box-sizing:border-box}
 body{margin:0;background:#f2f7f7;color:var(--ink);font:16px/1.6 system-ui,sans-serif}main{max-width:880px;margin:auto;padding:14px 16px 48px}header{background:#103e45;color:#fff;padding:24px max(16px,calc((100% - 848px)/2));}h1{margin:0;font-size:clamp(1.4rem,5vw,2rem)}h2{font-size:1.15rem;margin:.1rem 0 .6rem}p{margin:.4rem 0 .8rem}small{color:var(--muted)}header small{color:#d7eeed}section{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:14px}
@@ -19,7 +19,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <meta name="apple-mobile-web-app-title" content="モーター調査">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body><header><h1>競艇・モーター調査 <small>v1.0.182</small></h1><div>公式出走表で、6艇の機材・前検タイム・使用履歴を確認</div></header><main>
+</head><body><header><h1>競艇・モーター調査 <small>v1.0.185</small></h1><div>公式出走表で、6艇の機材・前検タイム・使用履歴を確認</div></header><main>
 <section><h2>1. 公式の出走表URL</h2><form id="raceForm"><label for="raceUrl">BOAT RACE 出走表URL</label><input id="raceUrl" type="url" required placeholder="https://www.boatrace.jp/owpc/pc/race/racelist?…"><div class="actions"><button id="getCard" type="submit">手動で取得・再試行</button><a id="officialCard" target="_blank" rel="noopener" hidden>公式出走表を開く</a></div></form>
 <p id="status" role="status">公式出走表URLを貼ると、自動で検索します。投票機能はありません。</p>
 <p id="urlAuditProgress" role="status" aria-live="polite" hidden></p>
@@ -123,7 +123,7 @@ input,button,textarea{font:inherit}input[type=url],textarea{display:block;width:
 <p id="cardArchiveStatus" role="status"></p></details>
 <p><small>取得は既設の中継を利用し、送るのは公式URLのみ。HTMLファイル・貼り付け内容・調査JSONはブラウザ内で扱い、アップロードしません。明示的に保管した参考資料と下書きを除き、ページを閉じると画面の入力は失われます。</small></p>
 </main><script>(()=>{'use strict';
-const VER='1.0.182';
+const VER='1.0.185';
 const HOST='https://www.boatrace.jp';
 const VENUES='桐生 戸田 江戸川 平和島 多摩川 浜名湖 蒲郡 常滑 津 三国 びわこ 住之江 尼崎 鳴門 丸亀 児島 宮島 徳山 下関 若松 芦屋 福岡 唐津 大村'.split(' ');
 const clean=x=>String(x??'').normalize('NFKC').replace(/\s+/g,' ').trim();
@@ -292,7 +292,8 @@ function parseCard(doc,race){
   ...(race.venue==='03'?{edoTitle176:compact(doc.querySelector('h2.heading2_titleName')?.textContent).normalize('NFKC')}:{}),
   ...(race.venue==='17'?{miyaTitle177:compact(doc.querySelector('h2.heading2_titleName')?.textContent).normalize('NFKC')}:{}),
   ...(race.venue==='01'?{kiryuOpeningTitle180:compact(doc.querySelector('h2.heading2_titleName')?.textContent),kiryuEndLabel180:kiryuEndLabel180(doc)}:{}),
-  ...(race.venue==='10'?{mikuTitle174:compact(doc.querySelector('h2.heading2_titleName')?.textContent)}:{}),verified_meeting_end_278:['01','06'].includes(race.venue)?officialMeetingEnd278(doc,race):null,
+  ...(race.venue==='10'?{mikuTitle174:compact(doc.querySelector('h2.heading2_titleName')?.textContent)}:{}),verified_meeting_end_278:['01','06','08','10','12','22'].includes(race.venue)?officialMeetingEnd278(doc,race):null,
+  ...(['08','10','12','22'].includes(race.venue)?{checkedMeetingTitle284:compact(doc.querySelector('h2.heading2_titleName')?.textContent??'')}:{}),
   ...(race.venue==='16'&&['20261210','20261211','20261212','20261213'].includes(race.hd)?{kojima_opening_event:
    [...doc.querySelectorAll('h2.heading2_titleName')].length===1&&compact(doc.querySelector('h2.heading2_titleName').textContent)==='日本トーター杯'}:{}),
   ...(race.venue==='09'&&race.date>=tsuOpening210.start&&race.date<=tsuOpening210.end?{
@@ -493,7 +494,7 @@ function fukuMotorOnly178(r,e,d){
 }
 function eligibleMotorPrior170(race,entrant,ranking){
  const draw=drawAssignmentFor(race,entrant,ranking);
- return draw.status==='matched_reference'||(race.venue==='03'&&draw.motor_only_match===true&&draw.motor_only_number===entrant.motor.number)||tokuMotorOnly271(race,entrant,draw)||tokuMotorOnly177(race,entrant,draw)||karaMotorOnly273(race,entrant,draw)||fukuMotorOnly178(race,entrant,draw);
+ return draw.status==='matched_reference'||(race.venue==='03'&&draw.motor_only_match===true&&draw.motor_only_number===entrant.motor.number)||tokuMotorOnly271(race,entrant,draw)||tokuMotorOnly177(race,entrant,draw)||karaMotorOnly273(race,entrant,draw)||fukuMotorOnly178(race,entrant,draw)||motorOnly285(race,entrant,draw);
 }
 function priorCandidate166(all,source,date,race,card,entrant,ranking,now,lot=null){
  const venue=livePriorVenue167[race.venue];
@@ -503,7 +504,7 @@ function priorCandidate166(all,source,date,race,card,entrant,ranking,now,lot=nul
  if(!ctx||!eligibleMotorPrior170(race,entrant,ranking)||!all.length||all.some(m=>m.period_end_jst>=ctx.start))return null;
  if(date&&date>=ctx.start)return null;
  const prev=new Date(Date.parse(race.date+'T00:00:00Z')-86400000).toISOString().slice(0,10);
- if(venue.requiresLot&&(!lot||lot.start>ctx.start||(lot.through<prev&&!(['01','02','03','04','05','06','07','08','10','11','12','13','16','17','19','21','22','23','24','20'].includes(race.venue)&&(lot.priorMeetingBridge===true||race.venue==='23'&&lot.historyEdition273===true))&&!(race.venue==='18'&&lot.tokuyamaPrior177===true))||all.some(m=>m.period_start_jst<lot.start)))return null;
+ if(venue.requiresLot&&(!lot||lot.start>ctx.start||(lot.through<prev&&!(race.venue==='09'&&race.race_id===lastThree285['09'].id&&lot.priorMeetingBridge)&&!(['01','02','03','04','05','06','07','08','10','11','12','13','16','17','19','21','22','23','24','20'].includes(race.venue)&&(lot.priorMeetingBridge===true||race.venue==='23'&&lot.historyEdition273===true))&&!(race.venue==='18'&&lot.tokuyamaPrior177===true))||all.some(m=>m.period_start_jst<lot.start)))return null;
  return {candidate_only:true,race_id:race.race_id,frame:entrant.frame,motor_number:entrant.motor.number,
   registration_number:entrant.registration_number,boat_number:entrant.boat.number,
   meetings:all.slice(0,3).map((m,i)=>({...m,source_url:source,source_as_of_date_jst:date,
@@ -1497,18 +1498,37 @@ function parseKaratsuHistory(doc,race,c,lot,now=new Date(),ranking=null){
  const tables=[...doc.querySelectorAll(edo?'table.motor_data':race.venue==='12'?'table#list':'table')].filter(t=>race.venue==='12'?
    !!t.previousElementSibling?.tHead&&[...t.previousElementSibling.tHead.rows].map(label).join('|')==='開催期間|競走タイトル|使用選手|節間成績':edo?!!t.rows[0]&&label(t.rows[0])==='日付|競走名|使用選手|節間成績':t.tHead&&[...t.tHead.rows].map(label).join('|')===(fukuoka?'レース|日程|使用選手|節間成績':'開催期間|競走タイトル|使用選手|節間成績'));
  if(tables.length!==1)problem(venue+'の公式履歴表を一意に確認できません。');
- const all=(edo?[...tables[0].rows].slice(1):[...tables[0].tBodies].flatMap(b=>[...b.rows])).map(r=>{
+ const validatedScopedEdition=lot.priorMeetingBridge&&(
+  (race.venue==='10'&&mikuScope174(race,c)&&lot.through===miku174.through&&lot.source_url===mikuList174)||
+  (race.venue==='12'&&suminoeDec16Scope(race,c)&&lot.through===suminoeBridgeDec16.prior&&lot.source_url===suminoeBridgeDec16.source)||
+  (fukuoka&&lot.fukuPreserved284===true&&fukuMeeting178(race,c)&&lot.through==='2026-12-09'&&lot.source_url===fukuokaIndexUrl));
+ let targetRow284=false;
+ let all=(edo?[...tables[0].rows].slice(1):[...tables[0].tBodies].flatMap(b=>[...b.rows])).map(r=>{
   const [first,second,p,f]=r.cells,d=fukuoka?second:first,t=fukuoka?first:second;
   const dates=d&&meetingDates(d.textContent),title=t&&clean(t.textContent),name=p&&clean(p.textContent);
-  if(r.cells.length!==4||!dates||!title||!name||dates[0]<lot.start||(!shimo&&!hama&&!(race.venue==='11'&&lot.priorMeetingBridge)&&!(race.venue==='12'&&lot.priorMeetingBridge)&&dates[1]>lot.through))problem(venue+'の履歴に対象期間外か、判別できない行があります。');
+  if(r.cells.length!==4||!dates||!title||!name||dates[0]<lot.start||(!shimo&&!hama&&!(race.venue==='08'&&lot.rollingDesktop278)&&!validatedScopedEdition&&!(race.venue==='11'&&lot.priorMeetingBridge)&&!(race.venue==='12'&&lot.priorMeetingBridge)&&dates[1]>lot.through))problem(venue+'の履歴に対象期間外か、判別できない行があります。');
   const seq=String(f.textContent??'').trim();
   return {period_start_jst:dates[0],period_end_jst:dates[1],meeting_title:title,racer_name:name,racer_class:null,registration_number:null,race_grade:null,official_finish_sequence:clean(seq)||null,official_finish_sequence_original:seq||null};
  }).sort((a,b)=>b.period_end_jst.localeCompare(a.period_end_jst));
  if(all.some((r,i)=>i&&r.period_end_jst>=all[i-1].period_start_jst))problem(venue+'の履歴で開催期間が重複しています。');
- const [entrant]=entrants,match=all.find(r=>r.period_start_jst<=race.date&&race.date<=r.period_end_jst&&r.period_end_jst<=lot.through);
+ const [entrant]=entrants;
+ if(validatedScopedEdition){
+  const newer=all.filter(x=>x.period_end_jst>lot.through);
+  if(newer.length){
+   const q=newer[0], exp=race.venue==='10'?miku174:fukuoka?{start:'2026-12-13',end:'2026-12-18'}:suminoeBridgeDec16;
+   if(newer.length!==1||q.period_start_jst!==c.meeting_context166?.start||q.period_start_jst!==exp.start||
+    q.period_end_jst!==c.verified_meeting_end_278||q.period_end_jst!==exp.end||
+    !c.checkedMeetingTitle284||compact(q.meeting_title)!==c.checkedMeetingTitle284||compact(q.racer_name)!==compact(entrant.name))
+    problem(venue+'：前節集計版より後に、対象節と照合できない行があります。');
+   all=all.filter(x=>x.period_end_jst<=lot.through);
+   targetRow284=true;
+  }
+ }
+ const match=all.find(r=>r.period_start_jst<=race.date&&race.date<=r.period_end_jst&&r.period_end_jst<=lot.through);
  if(lot.rollingDesktop278&&rollingDesktopBase278(race)){
   const excluded=all.filter(m=>m.period_end_jst>lot.through);
-  if(excluded.length&&(!hama||excluded.length!==1||excluded[0].period_start_jst!==c.meeting_context166?.start||
+  const recognizedCurrent=hama||(race.venue==='08'&&!!c.checkedMeetingTitle284&&compact(excluded[0]?.meeting_title)===c.checkedMeetingTitle284);
+  if(excluded.length&&(!recognizedCurrent||excluded.length!==1||excluded[0].period_start_jst!==c.meeting_context166?.start||
    excluded[0].period_end_jst!==c.verified_meeting_end_278||race.date>excluded[0].period_end_jst||
    compact(excluded[0].racer_name)!==compact(entrant.name)))problem(venue+'の履歴に集計版より後の別節があります。');
   const candidate=priorCandidate166(all.filter(m=>m.period_end_jst<=lot.through),lot.links.get(n),lot.through,race,c,entrant,ranking,now,lot);
@@ -1591,6 +1611,7 @@ function parseKaratsuHistory(doc,race,c,lot,now=new Date(),ranking=null){
   if(candidate){
    candidate.evidence.selected_statistics_edition_jst=lot.through;
    candidate.evidence.lot_reference.use_start_source_url=fukuokaLotSource;
+   if(targetRow284)candidate.evidence.detail_target_meeting_row_excluded=true;
    return candidate;
   }
  }
@@ -1607,7 +1628,7 @@ function parseKaratsuHistory(doc,race,c,lot,now=new Date(),ranking=null){
  }
  if(race.venue==='10'&&lot.priorMeetingBridge&&!match){
   const candidate=priorCandidate166(all,lot.links.get(n),null,race,c,entrant,ranking,now,lot);
-  if(candidate&&candidate.meetings.length===3){candidate.evidence.selected_statistics_edition_jst=lot.through;return candidate;}
+  if(candidate&&candidate.meetings.length===3){candidate.evidence.selected_statistics_edition_jst=lot.through;if(targetRow284)candidate.evidence.detail_target_meeting_row_excluded=true;return candidate;}
  }
  if(race.venue==='12'&&lot.priorMeetingBridge&&!match){
   if(suminoeDec16Scope(race,c)){
@@ -1621,6 +1642,7 @@ function parseKaratsuHistory(doc,race,c,lot,now=new Date(),ranking=null){
   if(candidate&&candidate.meetings.length===3){
    candidate.evidence.selected_statistics_edition_jst=lot.through;
    candidate.evidence.detail_target_meeting_row_excluded=all.some(m=>m.period_end_jst>lot.through);
+   if(targetRow284)candidate.evidence.detail_target_meeting_row_excluded=true;
    candidate.evidence.lot_reference.racecard_rate_validation='rounded_two_decimals_from_official_first_second_start_counts';
    return candidate;
   }
@@ -2805,6 +2827,10 @@ function parseRanking(doc,race,card,now=new Date()){
    !e.motor.reported_change_indicator&&Number.isInteger(m.motor)&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
    Number.isInteger(m.boat)&&Number.isInteger(e.boat.number)&&m.boat!==e.boat.number&&boatCounts.get(m.boat)===1&&
    card.entrants.filter(x=>x.motor.number===m.motor).length===1;
+  const lastOnly=scope285(race,card)&&['09','11'].includes(race.venue)&&reason&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
+   !e.motor.reported_change_indicator&&Number.isInteger(m.motor)&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
+   Number.isInteger(m.boat)&&Number.isInteger(e.boat.number)&&m.boat!==e.boat.number&&boatCounts.get(m.boat)===1&&card.entrants.filter(x=>x.motor.number===m.motor).length===1;
+  if(lastOnly)reason=e.frame+'号艇：モーターのみ一致。ボートは出走表 '+e.boat.number+'／前検表 '+m.boat+'、ボート・前検タイムは保留。';
   if(fukuOnly)reason=e.frame+'号艇：'+m.motor+'号モーターのみ一致。ボートは出走表 '+e.boat.number+'／前検表 '+m.boat+'、ボート・前検タイムは保留。';
   const karaOnly=karatsuStatsScope197(race,card)&&reason&&listed.length===1&&m?.name&&compact(m.name)===compact(e.name)&&
    !e.motor.reported_change_indicator&&m.motor!==null&&m.motor===e.motor.number&&motorCounts.get(m.motor)===1&&
@@ -2822,6 +2848,7 @@ function parseRanking(doc,race,card,now=new Date()){
   drawAssignment.set(e.frame,{status:reason?'unconfirmed':'matched_reference',
    ...(scopedBoatConflict?{boat_number_conflict:{racecard:e.boat.number,draw:m.boat},motor_only_match:true,motor_only_number:m.motor}:{}),
    ...(motorOnly?{motor_only_match:true,motor_only_number:m.motor}:{}),
+   ...(lastOnly?{prior_motor_only_285:{reg:e.registration_number,motor:m.motor,currentBoat:e.boat.number,drawBoat:m.boat}}:{}),
    ...(fukuOnly?{fukuoka_motor_only_reference:{target_race_id:race.race_id,registration_number:e.registration_number,
     motor_number:m.motor,racecard_boat_number:e.boat.number,draw_boat_number:m.boat}}:{}),
    ...(karaOnly?{karatsu_motor_only_reference:{motor_number:m.motor,racecard_boat_number:e.boat.number,draw_boat_number:m.boat}}:{}),
@@ -4517,6 +4544,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
   pre_race_use_verified:false,publication_before_deadline_verified:false,
   availability_status:after?'archive_or_after_cutoff':'not_verified',do_not_fill_missing:true,
   ...(lot?{equipment_lot_reference:lot}:{}),
+  ...(!refreshReview&&lastThreeNoUse285.has(card)?{prior_motor_no_use_reference:[...lastThreeNoUse285.get(card)].map(([frame,m])=>({frame,...m}))}:{}),
   race_part_replacement_summary:{listed_boats:tally(['listed','partial']),blank_boats:tally(['blank_not_evidence_of_no_change']),
    uncertain_boats:tally(['unrecognized','partial']),unretrieved_or_held_boats:tally(['not_retrieved','held_card_conflict']),
    propeller_new_marker_boats:partAudits.filter(x=>x.propeller_new_marker===true).length},
@@ -4567,7 +4595,7 @@ function exportAudit(race,card,exhibition,clock=new Date(),histories=new Map(),r
    performance:{出足:null,行き足:null,伸び:null,回り足:null},missing_reason_by_section:{...missingSections,
     ...(todaMaintenance.has(row.frame)?{maintenance_history:todaMaintenance.get(row.frame).records.length?
       '公式中間整備表の掲載分のみ。今節の部品交換や、未掲載の整備は未確認。':
-      '公式中間整備表に該当機番の掲載なし。整備なしとは判定しません。'}:{}),precheck:ranking?ranking.data.get(row.frame)?.missing_reason:'公式の前検タイム表は未取得。',recent_motor_history:!refreshReview&&!histories.has(row.frame)&&(scopedBoatConflictRows203(race,card,ranking).includes(row)||tamagawaBoatConflict205(race,card,ranking).includes(row))?
+      '公式中間整備表に該当機番の掲載なし。整備なしとは判定しません。'}:{}),precheck:ranking?ranking.data.get(row.frame)?.missing_reason:'公式の前検タイム表は未取得。',recent_motor_history:!refreshReview&&lastThreeNoUse285.get(card)?.has(row.frame)?'新モーターの前開催全6日を公式結果で照合。この機番の使用実績なし。':!refreshReview&&!histories.has(row.frame)&&(scopedBoatConflictRows203(race,card,ranking).includes(row)||tamagawaBoatConflict205(race,card,ranking).includes(row))?
     drawAssignmentFor(race,row,ranking).missing_reason+' 番号の不一致が解消するまで履歴は保留。':
     race.venue==='20'&&!refreshReview&&!histories.has(row.frame)&&
    eligibleMotorPrior170(race,row,ranking)&&candidates166.get(row.frame)?.race_id===race.race_id&&
@@ -4827,7 +4855,7 @@ function waitForCardRetry127(signal){
   signal.addEventListener('abort',aborted,{once:true});
  });
 }
-const historyTimeout127=race=>['02','04','16','17','21'].includes(race.venue)?135000:race.venue==='07'?65000:race.venue==='24'?90000:race.venue==='22'?75000:45000;
+const historyTimeout127=race=>['20261221-09-09','20261221-11-10','20261220-24-12'].includes(race.race_id)?125000:['02','04','16','17','21'].includes(race.venue)?135000:race.venue==='07'?65000:race.venue==='24'?90000:race.venue==='22'?75000:45000;
 async function get(type){
  if(type==='racelist')clearQueued274();
  const race=current(),status=type==='racelist'?'status':'beforeStatus';
@@ -4848,7 +4876,7 @@ async function get(type){
    return {response,text:response.ok?await response.text():null};
   }finally{clearTimeout(t);ctl.signal.removeEventListener('abort',forward);}
  };
- const opt=type==='racelist'&&['02','07','16','20','21'].includes(race.venue);
+ const opt=type==='racelist'&&(['02','04','05','06','07','15','16','20','21'].includes(race.venue)||race.race_id==='20261220-24-12');
  const outage=x=>x&&[502,503,504].includes(x.status);
  try{
   let receipt, aborted=false, method='existing_relay';
@@ -5206,9 +5234,11 @@ async function tryRollingTokoname275(r,c,ranking,needs,read,valid){
  if(!valid())return false;
  for(const row of wait)if(row.status==='fulfilled'&&!histories.has(row.value.frame)&&!priorCandidates166.has(row.value.frame))
    priorCandidates166.set(row.value.frame,row.value);
- if(wait.some(row=>row.status==='rejected'))return false;
+ if(wait.some(row=>row.status==='rejected')&&(r.venue!=='08'||!wait.some(row=>row.status==='fulfilled')))return false;
  const count=c.entrants.reduce((n,e)=>n+(priorCandidates166.get(e.frame)?.meetings?.length??0),0);
- setStatus('historyStatus',r.venue_name+'：開催前の公式集計版（'+lot.through+'）を自動照合。前3節の参考候補 '+count+'/18節。'+(held.length?held.map(x=>x.frame+'号艇').join('・')+'は公式前検表と不一致で保留。':'')+'確定履歴や締切前の確認とは別です。',count<18);
+ const rejected=wait.map((x,i)=>x.status==='rejected'?targets[i].frame:null).filter(x=>x!==null);
+ const extra=rejected.length?'履歴を確認できなかった艇：'+rejected.map(x=>x+'号艇').join('・')+'。':'';
+ setStatus('historyStatus',r.venue_name+'：開催前の公式集計版（'+lot.through+'）を自動照合。前3節の参考候補 '+count+'/18節。'+(held.length?held.map(x=>x.frame+'号艇').join('・')+'は公式前検表と不一致で保留。':'')+extra+'確定履歴や締切前の確認とは別です。',count<18);
  render();return true;
 }
 function officialMeetingEnd278(doc,r){
@@ -5640,13 +5670,30 @@ function fukuHistory171(doc,r,c,e,d,lot,now){
 async function tryFukuRolling171(r,c,d,needs,read,valid){
  const [index,calendar]=await Promise.all([read('lot'),read('fukuoka_calendar_v2')]);
  if(!valid())return false;
- const through=fukuCalendarThrough171(readMarkup(calendar),r,c),lot=fukuLot171(readMarkup(index),r,c,d,through,new Date());
+ const through=fukuCalendarThrough171(readMarkup(calendar),r,c);let lot;
+ try{lot=fukuLot171(readMarkup(index),r,c,d,through,new Date());}
+ catch(err){
+  if(err.message!=='福岡のモーター一覧が前開催の終了版と一致しません。'||!fukuMeeting178(r,c)||through!=='2026-12-09'||
+    c.verified_meeting_end_278!=='2026-12-18'||c.checkedMeetingTitle284!=='アビスパ福岡杯')throw err;
+  const verified=fukuokaStats236(r,c,d),links=new Map(c.entrants.filter(e=>verified.motor.has(e.frame)).map(e=>[e.motor.number,motorHistoryUrl(e.motor.number,'22')]));
+  if(!links.size)throw err;
+  lot={start:fukuokaSnapshot236.motor.lot,through,links,priorMeetingBridge:true,source_url:fukuokaIndexUrl,calendar_source_url:fukuCalendar171,fukuPreserved284:true};
+ }
  const errors=[];
  for(let i=0;i<needs.length;i+=3){
   const batch=await Promise.allSettled(needs.slice(i,i+3).map(async e=>{
    if(!lot.links.has(e.motor.number))problem('前検表・モーター一覧と不一致');
    const raw=await read('fukuoka_history_v2','motor',String(e.motor.number));
-   return fukuHistory171(readMarkup(raw),r,c,e,d,lot,new Date());
+   if(!lot.fukuPreserved284)return fukuHistory171(readMarkup(raw),r,c,e,d,lot,new Date());
+   const doc=readMarkup(raw);
+   const back=[...doc.querySelectorAll('.return-btn a[href]')].filter(a=>compact(a.textContent)==='戻る').map(a=>new URL(a.getAttribute('href'),fukuokaIndexUrl));
+   if(back.length!==1||back[0].href!==fukuokaIndexUrl)problem('福岡の履歴から公式モーター一覧へのリンクを照合できません。');
+   const value=parseKaratsuHistory(doc,r,c,lot,new Date(),d);
+   if(!value?.candidate_only||value.frame!==e.frame||value.motor_number!==e.motor.number||value.meetings.length!==3||
+      value.meetings.some(x=>!x.official_finish_sequence))problem('福岡の公式履歴から3節と機番を確認できません。');
+   Object.assign(value.evidence,{method:'official_relay',retrieved_at_jst:jst(new Date()),preserved_prior_statistics_sha256:fukuokaSnapshot236.motor.sha256,
+     selected_statistics_edition_jst:through,selected_statistics_edition_method:'preserved_official_edition',same_equipment_rates_crosschecked:true});
+   return value;
   }));
   if(!valid())return false;
   for(const [i2,x] of batch.entries()){
@@ -5961,6 +6008,232 @@ async function tryRollingToda283(race,card,read,valid){
  return true;
 }
 
+const lastThree285=Object.freeze({
+ '09':{id:'20261221-09-09',start:'2026-12-19',prior:'2026-12-15',lot:'2026-12-10',source:'https://www.boatrace-tsu.com/modules/datafile/?page=index_motordata&dtl=1&select=0'},
+ '11':{id:'20261221-11-10',start:'2026-12-20',prior:'2026-12-16',lot:'2026-04-08',source:'https://www.boatrace-biwako.jp/modules/datafile/?page=index_mrankdtl&start=24&dtl=25'},
+ '24':{id:'20261220-24-12',start:'2026-12-15',end:'2026-12-20',prior:'2026-12-14',source:'https://omurakyotei.jp/data/motor_daicho.php'}
+});
+const lastThreeNoUse285=new WeakMap();
+const scope285=(r,c)=>r?.race_id===lastThree285[r.venue]?.id&&r.race_id===c?.race_id&&c.meeting_context166?.start===lastThree285[r.venue].start;
+function motorOnly285(r,e,d){
+ const x=d?.prior_motor_only_285;
+ return r?.race_id===lastThree285[r.venue]?.id&&x?.reg===e.registration_number&&x.motor===e.motor.number&&
+ x.currentBoat===e.boat.number&&Number.isInteger(x.drawBoat)&&x.drawBoat!==x.currentBoat&&!e.motor.reported_change_indicator;
+}
+const lastPct285=(n,starts)=>Math.round(n*10000/starts)/100;
+const lastRates285=(e,m)=>m.starts>0&&m.first+m.second+m.third<=m.starts&&
+ lastPct285(m.first+m.second,m.starts)===e.motor.two_place_rate_pct&&lastPct285(m.first+m.second+m.third,m.starts)===e.motor.three_place_rate_pct;
+const lastUInt285=v=>/^\d{1,5}$/.test(v)?Number(v):NaN;
+function lastStats285(r,e,d,q,counts,a,b,source=q.source,method='official_prior_edition'){
+ const {first,second,third,starts}=counts;
+ return {sample_count:starts,period_start_jst:a,period_end_jst:b,handling:'reference_only',missing_reason:null,statistics_evidence:{
+  source_url:source,source_as_of_date_jst:q.prior,method,matched_racecard_source_url:r.racecard_url,
+  draw_assignment_source_url:drawAssignmentFor(r,e,d).source_url,first_places:first,second_places:second,third_places:third,
+  handling:'reference_only',publication_before_deadline_verified:false}};
+}
+const lastMeet285=(a,b,title,name,seq,extra={})=>({period_start_jst:a,period_end_jst:b,meeting_title:title,racer_name:name,
+ official_finish_sequence:seq,official_finish_sequence_original:seq,...extra});
+function lastCandidate285(r,c,e,d,q,list,source=q.source,extra={}){
+ const x=priorCandidate166(list,source,q.prior,r,c,e,d,new Date(),{start:q.lot,through:q.prior,source_url:q.source,
+  calendar_source_url:c.meeting_context166.source_url,priorMeetingBridge:true});
+ if(x)Object.assign(x.evidence,{method:'official_relay',selected_statistics_edition_jst:q.prior,pre_race_decision_eligible:false,...extra});
+ return x;
+}
+async function lastK285(r,read,start,end,title,valid){
+ const ds=miyajimaDays(start,end), out=[];
+ for(let i=0;i<ds.length;i+=3){
+  const pages=await Promise.all(ds.slice(i,i+3).map(async (day,j)=>{
+   const u=day.replaceAll('-',''),f='k'+u.slice(2)+'.lzh';
+   const parsed=extractK114(await read('archive_last3_v6','day',u),f);
+   const x=groupedArchiveParser(new TextDecoder('shift_jis',{fatal:true}).decode(parsed.plain),parsed.name,r.venue,r.venue_name,{});
+   if(x.day!==day||x.dayNumber!==i+j+1||compact(x.title)!==title||x.rows.length!==72)problem('公式日別成績の開催名・開催日・レース数が一致しません。');
+   return x.rows;
+  }));
+  if(!valid())return null;
+  out.push(...pages.flat());
+ }
+ return {rows:out,sources:ds.map(officialKArchiveURL)};
+}
+async function tsuPrior285(r,c,d,read,valid){
+ const q=lastThree285['09'], title='中日スポーツ高虎杯争奪戦';
+ const [raw,k]=await Promise.all([read('tsu_prior_v6'),lastK285(r,read,q.lot,q.prior,title,valid)]);
+ if(!valid()||!k)return false;
+ const doc=readMarkup(raw), lab=s=>[...doc.querySelectorAll(s)].map(x=>compact(x.textContent)).join('|');
+ if(karatsuTitle(doc)!=='ボートレース津オフィシャルサイト|モーターデータ詳細'||lab('p.use-time')!=='※現モーターの使用開始:2026年12月10日'||lab('h2.par-title')!=='2026年12月15日終了時点')
+  problem('津の12/15終了版と新ロットを確認できません。');
+ const tables=[...doc.querySelectorAll('table')].filter(t=>[...t.tHead?.rows[0]?.cells??[]].slice(0,7).map(e=>compact(e.textContent)).join('|')==='モーター番号|2連率|勝率|1着|2着|3着|出走回数');
+ if(tables.length!==1)problem('津の公式累積表が一意に決まりません。');
+ const noUse=new Map(),stats=new Map(),selected=[];
+ for(const e of c.entrants){
+  if(!eligibleMotorPrior170(r,e,d)||e.motor.reported_change_indicator)continue;
+  const n=e.motor.number, lines=[...tables[0].tBodies].flatMap(b=>[...b.rows]).filter(row=>Number(compact(row.cells[0]?.querySelector('a')?.textContent))===n);
+  const list=k.rows.filter(row=>row.motor_number===n);
+  if(!list.length&&!lines.length&&e.motor.two_place_rate_pct===0&&e.motor.three_place_rate_pct===0){
+   noUse.set(e.frame,{status:'not_used_in_prior_meeting',motor_number:n,use_start_jst:q.lot,checked_through_jst:q.prior,official_result_sources:k.sources,handling:'reference_only',publication_before_deadline_verified:false});
+   continue;
+  }
+  if(lines.length!==1||!list.length||!list.every(x=>/^(0[1-6]|F)$/.test(x.finish))||new Set(list.map(x=>x.registration_number)).size!==1)continue;
+  const line=lines[0], [first,second,third,starts]=[3,4,5,6].map(i=>lastUInt285(compact(line.cells[i]?.textContent)));
+  if(![first,second,third,starts].every(Number.isInteger)||starts!==list.length||
+     [first,second,third].some((n,i)=>n!==list.filter(x=>x.finish==='0'+(i+1)).length)||
+     !lastRates285(e,{first,second,third,starts})||Number(compact(line.cells[1]?.textContent))!==e.motor.two_place_rate_pct)continue;
+  const box=line.cells[0]?.querySelector('table.tbl_history'),h=[...box?.tBodies??[]].flatMap(b=>[...b.rows]).filter(x=>compact(x.cells[0]?.textContent)==='2026年12月10日~2026年12月15日');
+  const seq=list.map(x=>x.finish.replace(/^0/,'')).join('');
+  if(h.length!==1||compact(h[0].cells[1]?.textContent)!==title||compact(h[0].cells[2]?.textContent)!==compact(list[0].racer_name)||
+     compact(h[0].cells[3]?.textContent).replace(/[\[\]]/g,'')!==seq)continue;
+  const m=lastMeet285(q.lot,q.prior,title,list[0].racer_name,seq);
+  const val=lastCandidate285(r,c,e,d,q,[m],q.source,{official_result_sources:k.sources,only_completed_prior_meeting_verified:true});
+  if(!val)continue;
+  stats.set(e.frame,lastStats285(r,e,d,q,{first,second,third,starts},q.lot,q.prior));
+  selected.push(val);
+ }
+ if(!selected.length&&!noUse.size)return false;
+ lastThreeNoUse285.set(c,noUse);karatsuRollingStats276.set(c,{motor:stats,boat:new Map()});
+ for(const x of selected)priorCandidates166.set(x.frame,x);
+ setStatus('historyStatus','津：新モーターの前開催1節を照合。参考履歴 '+selected.length+'/6艇。'+
+  (noUse.size?[...noUse.keys()].map(v=>v+'号艇').join('、')+'は公式全日結果に前節使用なし。':'')+
+  (c.entrants.some(e=>motorOnly285(r,e,drawAssignmentFor(r,e,d)))?'4号艇はモーターのみ照合。ボート・前検タイムは保留。':''),selected.length+noUse.size!==6);
+ render();return true;
+}
+async function biwaPrior285(r,c,d,read,valid){
+ const q=lastThree285['11'],doc=readMarkup(await read('biwa_prior_v6'));
+ if(!valid())return false;
+ const lab=s=>[...doc.querySelectorAll(s)].map(x=>compact(x.textContent)).join('|');
+ if(karatsuTitle(doc)!=='ボートレースびわこOfficialSite-モーターデータ詳細'||lab('li.u-notice')!=='※現モーターの使用開始:2026年4月8日'||
+  lab('.item-detail-endpoint')!=='2026年12月16日終了時点')problem('びわこの12/16版を確認できません。');
+ const ts=[...doc.querySelectorAll('table.com-table01')].filter(t=>[...t.tHead?.rows[0]?.cells??[]].map(x=>compact(x.textContent)).slice(0,10).join('|')==='モーター番号|算出期間|節数|2連対率|勝率|事故率|1着|2着|3着|出走回数');
+ if(ts.length!==1)problem('びわこの公式詳細表を確認できません。');
+ const stats=new Map(), wants=[];
+ for(const e of c.entrants){
+  if(!eligibleMotorPrior170(r,e,d)||e.motor.reported_change_indicator)continue;
+  const n=e.motor.number,m=[...ts[0].tBodies].flatMap(b=>[...b.rows]).filter(row=>compact(row.cells[0]?.textContent)===String(n));
+  if(m.length!==1)continue;
+  const row=m[0], texts=[...row.cells].map(x=>compact(x.textContent)),[first,second,third,starts]=texts.slice(6,10).map(lastUInt285),dates=meetingDates(texts[1]),count=lastUInt285(texts[2]);
+  const links=[...row.cells[0].querySelectorAll('a[href]')],actual=links.length===1?new URL(links[0].getAttribute('href'),q.source):null;
+  const source=new URL(q.source);source.searchParams.set('page','index_motor_hist');source.searchParams.set('motor_no',String(n));
+  if(!dates||dates[0]<q.lot||dates[1]>q.prior||count<3||!Number.isInteger(count)||![first,second,third,starts].every(Number.isInteger)||!lastRates285(e,{first,second,third,starts})||
+     ![Math.floor((first+second)*1000/starts)/10,Math.round((first+second)*1000/starts)/10].includes(Number(texts[3]))||
+     !actual||!sameLastLink285(actual,source))continue;
+  stats.set(e.frame,lastStats285(r,e,d,q,{first,second,third,starts},...dates));
+  wants.push({e,n,dates,count,source:actual.href});
+ }
+ const got=[];
+ for(let i=0;i<wants.length;i+=3){
+  const group=await Promise.allSettled(wants.slice(i,i+3).map(async ({e,n,dates,count,source})=>{
+   const h=readMarkup(await read('biwa_detail_v6','motor',String(n)));
+   if(karatsuTitle(h)!=='ボートレースびわこOfficialSite-モーター節間成績'||
+    [...h.querySelectorAll('.motor-hist h3')].map(x=>compact(x.textContent)).join('|')!==n+'番モーターの節間成績')return null;
+   const a=[...h.querySelectorAll('.return-btn a[href]')].filter(el=>compact(el.textContent)==='戻る');
+   if(a.length!==1||!sameLastLink285(new URL(a[0].getAttribute('href'),source),new URL(q.source)))return null;
+   const tables=[...h.querySelectorAll('table')].filter(t=>[...t.tHead?.rows[0]?.cells??[]].map(x=>compact(x.textContent)).join('|')==='開催期間|競走タイトル|使用選手|節間成績');
+   if(tables.length!==1)return null;
+   const list=[...tables[0].tBodies].flatMap(b=>[...b.rows]).map(tr=>[...tr.cells].map(x=>clean(x.textContent))).map(x=>{const dt=meetingDates(x[0]);return x.length===4&&dt&&dt[0]>=q.lot&&dt[1]<=q.prior&&x[1]&&x[2]&&x[3]?lastMeet285(...dt,x[1],x[2],x[3]):null;});
+   if(list.some(x=>!x)||list.length!==count||list[0]?.period_end_jst!==dates[1]||list.some((x,i)=>i&&x.period_end_jst>=list[i-1].period_start_jst))return null;
+   return lastCandidate285(r,c,e,d,q,list,source,{detail_edition_backlink_verified:true,listing_count_matches_detail:true});
+  }));
+  if(!valid())return false;
+  got.push(...group.filter(x=>x.status==='fulfilled'&&x.value).map(x=>x.value));
+ }
+ if(!stats.size)return false;
+ karatsuRollingStats276.set(c,{motor:stats,boat:new Map()});
+ for(const x of got)priorCandidates166.set(x.frame,x);
+ setStatus('historyStatus','びわこ：12/16終了版・直近履歴の参考候補 '+got.reduce((n,x)=>n+x.meetings.length,0)+'/18節。5号艇のボート・前検タイムは保留。締切前の掲載は未確認。',got.length!==6);
+ render();return true;
+}
+function sameLastLink285(a,b){
+ return a.origin===b.origin&&a.pathname===b.pathname&&!a.username&&!a.password&&!a.hash&&
+  [...a.searchParams].length===[...b.searchParams].length&&[...b.searchParams].every(([k,v])=>a.searchParams.getAll(k).length===1&&a.searchParams.get(k)===v);
+}
+async function omuraPrior285(r,c,d,read,valid){
+ const q=lastThree285['24'];
+ const [ledgerRaw,indexRaw,k,startRaw]=await Promise.all([read('ledger'),read('lot'),lastK285(r,read,q.start,q.end,'第41回グランプリ/グランプリシリーズ',valid),read('omura_prior_card_v6','day','20261215')]);
+ if(!valid()||!k)return false;
+ const opening=raceUrl(HOST+'/owpc/pc/race/racelist?hd=20261215&jcd=24&rno=1'), first=readMarkup(startRaw);
+ bind(first,opening,'racelist');
+ if(meetingStart166(first,opening)?.start!==q.start||officialMeetingEnd278(first,opening)!==q.end||
+    compact(first.querySelector('.heading2_titleName')?.textContent)!=='第41回グランプリ/グランプリシリーズ')return false;
+ const ledgerDoc=readMarkup(ledgerRaw),indexDoc=readMarkup(indexRaw);
+ if(karatsuTitle(ledgerDoc)!==omuraLedgerTitle||karatsuTitle(indexDoc)!==omuraIndexTitle)return false;
+ const label=(doc,s)=>[...doc.querySelectorAll(s)].map(x=>compact(x.textContent)).join('|');
+ const mark=label(indexDoc,'p#datacomment').match(/^令和([1-9]\d?)年(\d{1,2})月(\d{1,2})日からの通算成績です。/);
+ const thru=label(indexDoc,'.sankouboxleft').match(/^集計期間[:：](\d{4})年(\d{1,2})月(\d{1,2})日以前全節/);
+ const lot=mark&&fullJstDate((2018+Number(mark[1]))+'/'+mark[2]+'/'+mark[3]),through=thru&&fullJstDate(thru.slice(1,4).join('/'));
+ if(lot!=='2026-05-24'||!through||through<q.end||through>jst(new Date()).slice(0,10))return false;
+ const table=(doc,s)=>{const t=doc.querySelectorAll(s);return t.length===1?t[0]:null;};
+ const ledger=table(ledgerDoc,'table.main-table.data'),rank=table(indexDoc,'table.data.tblcolor2'),fixed=15;
+ const values=row=>[...row?.cells??[]].map(x=>compact(x.textContent)), basics='No.|算出期間|節数|勝率|2連率|事故率|1着|2着|3着';
+ if(!ledger||!rank||values(rank.rows[0]).slice(0,10).join('|')!==basics+'|出走回数'||
+  values(ledger.rows[0]).slice(0,13).join('|')!==basics+'|4着|5着|6着|出走回数')return false;
+ const heads=[...ledger.rows[0].cells].slice(fixed).map(cell=>{
+  const m=clean(cell.textContent).match(/^(\d{4})\.(\d{1,2})\.(\d{1,2})\s+(.+)$/),day=m&&fullJstDate(m.slice(1,4).join('/'));
+  return cell.colSpan===2&&day&&day>=lot&&day<=through?{day,title:m[4]}:null;
+ });
+ const marks=values(ledger.rows[1]);
+ if(!heads.length||heads.some((h,i)=>!h||i&&h.day>=heads[i-1].day)||heads[0].day!==q.start||compact(heads[0].title)!=='SG第41回グランプリ'||
+  marks.length!==2*heads.length||marks.some((x,i)=>x!==(i%2?'選手':'順位')))return false;
+ const checked=new Map(),stats=new Map();
+ for(const e of c.entrants)try{
+  if(!eligibleMotorPrior170(r,e,d)||e.motor.reported_change_indicator)continue;
+  const n=e.motor.number,[a]=omuraMachineRows(rank,[n],'成績表'),[b]=omuraMachineRows(ledger,[n],'台帳'),aa=values(a),bb=values(b);
+  const ap=meetingDates(aa[1]),bp=meetingDates(bb[1]);
+  const [af,as,at,an]=[6,7,8,9].map(i=>lastUInt285(aa[i])),[bf,bs,bt,bn]=[6,7,8,12].map(i=>lastUInt285(bb[i]));
+  const ct=lastUInt285(aa[2]);
+  if(!ap||!bp||ap[0]!==bp[0]||ap[1]!==q.end||bp[1]!==q.end||ap[0]<lot||aa.length!==13||bb.length!==fixed+2*heads.length||
+   ct!==lastUInt285(bb[2])||![ct,af,as,at,an,bf,bs,bt,bn].every(Number.isInteger)||af!==bf||as!==bs||at!==bt||an!==bn||
+   !an||af+as+at>an||Number(aa[4])!==Math.floor((af+as)*1000/an)/10||aa[4]!==bb[4]||compact(bb[fixed+1])!==compact(e.name))continue;
+  const sg=k.rows.filter(x=>x.motor_number===n);
+  if(!sg.length||sg.some(x=>x.registration_number!==e.registration_number||!/^0[1-6]$/.test(x.finish))||
+     sg.map(x=>x.finish.slice(1)).join('')!==bb[fixed])continue;
+  const rst={first:af-sg.filter(x=>x.finish==='01').length,second:as-sg.filter(x=>x.finish==='02').length,third:at-sg.filter(x=>x.finish==='03').length,starts:an-sg.length};
+  if(Math.min(rst.first,rst.second,rst.third)<0||!lastRates285(e,rst))continue;
+  const use=[];
+  for(let j=1;j<heads.length;j++){
+   const seq=clean(b.cells[fixed+j*2]?.textContent),name=clean(b.cells[fixed+j*2+1]?.textContent);
+   if(!seq&&!name)continue;
+   if(!seq||!name||heads[j].day<ap[0])throw Error('台帳の使用行が不完全');
+   use.push({...heads[j],seq,name});
+  }
+  if(use.length!==ct-1||use.length<3)continue;
+  checked.set(e.frame,{p:ap[0],rst,use:use.slice(0,3)});
+ }catch{/* keep the row unmatched */}
+ if(!checked.size)return false;
+ const plan=[...new Map([...checked.values()].flatMap(x=>x.use).map(x=>[x.day,x])).values()], calendar=new Map();
+ for(let at=0;at<plan.length;at+=3){
+  await Promise.allSettled(plan.slice(at,at+3).map(async m=>{
+   const hd=m.day.replaceAll('-',''),src=HOST+'/owpc/pc/race/racelist?hd='+hd+'&jcd=24&rno=1';
+   const end=priorCalendarEnd277(readMarkup(await read('omura_prior_card_v6','day',hd)),m.day,'24',m.title);
+   if(end<q.start)calendar.set(m.day,{end,src});
+  }));
+  if(!valid())return false;
+ }
+ let n=0;
+ for(const e of c.entrants){
+  const x=checked.get(e.frame);
+  if(!x||!x.use.every(m=>calendar.has(m.day)))continue;
+  const list=x.use.map(m=>{const ref=calendar.get(m.day);return lastMeet285(m.day,ref.end,m.title,m.name,m.seq,{meeting_calendar_source_url:ref.src});});
+  if(list.some((m,i)=>i&&m.period_end_jst>=list[i-1].period_start_jst))continue;
+  const proof=lastCandidate285(r,c,e,d,{...q,lot},list,q.source,{statistics_method:'retrospective_reconstruction_with_target_meeting_removed',
+   target_meeting_excluded_via_official_result_archives:true,official_result_sources:k.sources,motor_totals_source_url:omuraIndexUrl,
+   both_pre_meeting_racecard_rates_crosschecked:true});
+  if(!proof)continue;
+  // The dated cutoff bounds the reconstruction; it is not an original publication edition.
+  proof.evidence.source_as_of_date_jst=through;
+  delete proof.evidence.selected_statistics_edition_jst;
+  proof.evidence.reconstruction_cutoff_jst=q.prior;
+  proof.evidence.lot_reference.officially_checked_through_jst=list[0].period_end_jst;
+  for(const m of proof.meetings)m.source_as_of_date_jst=null;
+  priorCandidates166.set(e.frame,proof); n+=proof.meetings.length;
+  const rebuilt=lastStats285(r,e,d,q,x.rst,x.p,list[0].period_end_jst,q.source,'retrospective_reconstruction_with_target_meeting_removed');
+  rebuilt.statistics_evidence.source_as_of_date_jst=through;
+  rebuilt.statistics_evidence.reconstruction_cutoff_jst=q.prior;
+  stats.set(e.frame,rebuilt);
+ }
+ if(!n)return false;
+ karatsuRollingStats276.set(c,{motor:stats,boat:new Map()});
+ setStatus('historyStatus','大村：公式日別成績で対象節を除外し、前3節の参考履歴 '+n+'/18節。締切前の掲載・ボート累積集計は未確認。',n!==18);
+ render();return true;
+}
+
 async function autoMotorHistory177(race,signal,sameRequest){
  const active=card;
  const valid=()=>sameRequest()&&!signal.aborted&&current()?.race_id===race.race_id&&card===active&&!cardRefreshReview;
@@ -6031,7 +6304,7 @@ async function autoMotorHistory177(race,signal,sameRequest){
   if(select)url.searchParams.set('select',select);
   const r=await fetch(url,{signal,credentials:'omit',cache:'no-store',redirect:'error'});
   if(!r.ok)throw Error('公式中継から資料を取得できません（HTTP '+r.status+'）。');
-  if(kind==='koji_archive_v3'||kind==='toda_archive_v3'){const bytes=await r.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>512000)problem('公式成績データのサイズを確認できません。');return bytes;}
+  if(kind==='koji_archive_v3'||kind==='toda_archive_v3'||kind==='archive_last3_v6'){const bytes=await r.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>512000)problem('公式成績データのサイズを確認できません。');return bytes;}
   const raw=await r.text();if(kind==='kiryu_lot_v2')readKiryuNotice280(raw);else if(!['toda_catalog_v3','toda_ranking_v3'].includes(kind))readMarkup(raw);
   return raw;
  };
@@ -6151,6 +6424,7 @@ async function autoMotorHistory177(race,signal,sameRequest){
    let raw, savedWaka=false;
    try{raw=await read('draw','day',race.hd).catch(err=>{
      if(valid()&&race.venue==='20')return read('waka_draw_v3','day',race.hd);
+     if(valid()&&['08','09','10','11','12','13','22','24'].includes(race.venue)&&/（HTTP 50[234]）。?$/.test(err.message))return read('draw_retry_v5','day',race.hd);
      if(!valid()||!['06','08','19','24'].includes(race.venue))throw err;
      return read('ranking_v2','day',race.hd);
     });}
@@ -6187,6 +6461,11 @@ async function autoMotorHistory177(race,signal,sameRequest){
    }
   }
   const used=ranking;
+  if(scope285(race,active)){
+   const fn={'09':tsuPrior285,'11':biwaPrior285,'24':omuraPrior285}[race.venue];
+   try{if(await fn(race,active,used,read,()=>valid()&&ranking===used))return;}catch(e){if(valid())setStatus('historyStatus',e.message,true);}
+   if(!valid())return;
+  }
   if(tokuScope177(race,active)){
    const still=()=>valid()&&ranking===used, now=new Date();
    const verified=rows.filter(e=>eligibleMotorPrior170(race,e,used));
@@ -6592,8 +6871,18 @@ async function autoMotorHistory177(race,signal,sameRequest){
    const priorHama=hama179&&active.meeting_context166?.start===hamaBridge171.start&&race.date>=hamaBridge171.start&&race.date<=hamaBridge171.end;
    const raw=await ((sum183&&suminoeDec16Scope(race,active)?suminoeDec16LotHTML:null)??karatsuRaw197??biwaRaw208??(biwaStatsScope207(race,active)?read('motor_stats'):null)??read('lot',null,null,priorHama?hamaBridge171.edition:priorBiwa180?'23':prior181?'27':priorToko182?tokonameBridge171.edition:sumPrior183?'20261126':null));
    if(!valid()||ranking!==used)return;
-   domesticLot179=(karatsu184?parseKaratsuLot:sum183?parseSuminoeLot:fuku182?parseFukuokaLot:miku181?parseMikuniLot173:ama181?parseAmagasakiLot174:tama180?parseTamagawaLot172:biwa180?parseBiwakoLot173:edo179?parseEdoLot:parseShimonosekiLot)(readMarkup(raw),race,active,new Date(),used);
-   files.push({name:autoMotorVenue177[race.venue]+'公式モーター一覧.html',size:raw.length,text:async()=>raw,isAutoLot178:true});
+   const parseLot=karatsu184?parseKaratsuLot:sum183?parseSuminoeLot:fuku182?parseFukuokaLot:miku181?parseMikuniLot173:ama181?parseAmagasakiLot174:tama180?parseTamagawaLot172:biwa180?parseBiwakoLot173:edo179?parseEdoLot:parseShimonosekiLot;
+   let lotRaw=raw;
+   try{domesticLot179=parseLot(readMarkup(lotRaw),race,active,new Date(),used);}
+   catch(err){
+    if(!ama181||!amaPriorScope176(race,active)||err.message!=='尼崎の公式ランキングで機番・2連対率・履歴リンクが不一致です。'||!valid()||ranking!==used)throw err;
+    const doc=readMarkup(lotRaw), options=[...doc.querySelectorAll('select option')].filter(o=>compact(o.textContent)==='2026年12月13日終了時点');
+    if(karatsuTitle(doc)!==desktopHistoryTitle(race)||options.length!==1||options[0].value!=='28')throw err;
+    lotRaw=await read('ama_rank_v5',null,null,'28');
+    if(!valid()||ranking!==used)return;
+    domesticLot179=parseLot(readMarkup(lotRaw),race,active,new Date(),used);
+   }
+   files.push({name:autoMotorVenue177[race.venue]+'公式モーター一覧.html',size:lotRaw.length,text:async()=>lotRaw,isAutoLot178:true});
   }
   for(let i=0;i<historyRows201.length;i+=3){
    const results=await Promise.allSettled(historyRows201.slice(i,i+3).map(async(row)=>{
@@ -7416,7 +7705,11 @@ async function importHistory(files,kiryuRetrospective175=false,wakaRetrospective
    }
    priorCandidates166.set(frame,entries[0].v);
   }
-  setStatus('historyStatus','使用履歴 '+histories.size+'/6艇。 今回 '+added+'艇を読込。'+
+  const suminoePriorRows284=suminoeDec16Scope(race,activeCard)?[...priorCandidates166.values()].filter(x=>x.race_id===race.race_id):[];
+  if(suminoePriorRows284.length){
+   const n=suminoePriorRows284.reduce((a,x)=>a+x.meetings.length,0);
+   setStatus('historyStatus','住之江：前3節の参考履歴 '+n+'/18節（'+suminoePriorRows284.length+'/6艇）。締切前の掲載は未確認。'+(issues.length?' 要確認 '+issues.length+'件。':''),n!==18||issues.length>0);
+  }else setStatus('historyStatus','使用履歴 '+histories.size+'/6艇。 今回 '+added+'艇を読込。'+
    (prior166.size?(((karatsuRetrospective||kiryuRetrospective175)||wakaRetrospective175)?' 事後照合の参考候補（締切前利用の確認は不可） ':' 開催前の参考候補（確定とは別） ')+[...priorCandidates166.keys()].filter(frame=>!histories.has(frame)).length+'/6艇。':'')+
    (duplicates?' 同じ内容 '+duplicates+'件は重複のため省略。':'')+
    (issues.length?' 要確認 '+issues.length+'件。':'') ,issues.length>0);
